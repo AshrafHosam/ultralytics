@@ -60,11 +60,11 @@ All 3 runs passed their checks, and the quality numbers were exactly the same in
 
 **Answer to Q2 (supported by your comparison or alternative evidence):** 320 was about 4 times faster in every run, but worse in all 4 sets: mAP50 dropped by 0.08 to 0.15 and recall by 0.06 to 0.17. It finds fewer objects and, on the random sets, also makes more wrong guesses.
 
-**What each result tells us:**
+**What I learned from each result:**
 
-- **Same photos, 3 runs:** identical scores, so the test is repeatable. Only the times depend on the machine; the 4× speed-up does not.
-- **Different photos (random sets):** the scores change, which is normal because every set has different objects. But 640 beat 320 every time, so the decision does not depend on one lucky set of photos.
-- **The precision surprise:** one set alone gave a wrong detail (precision staying about the same at 320); the other sets corrected it.
+- **Same photos, 3 runs:** same scores every time, so the test is repeatable. Only the times changed with the machine, but 320 stayed about 4× faster.
+- **Random photos:** the scores changed from set to set, which is normal. But 640 beat 320 in every set, so my decision doesn't rest on one lucky set.
+- **The precision surprise:** the first set alone made it look like 320 only misses objects (precision 0.660 → 0.665). The random sets showed it also makes more wrong guesses (precision down by 0.04 to 0.16). Good thing I didn't stop at one set.
 
 **Main limitation / validity concern:** Each set is only 50 photos, and many classes have just 1 or 2 objects, so the scores move a lot between sets (mAP50 at 640 from 0.624 to 0.764) and single-class numbers are unreliable (a few even look better at 320). 4 sets show how much it varies, but they are too few for exact statistics, and these are not official benchmark results. The times are only reliable as a ratio, because the machine changes between runs.
 
