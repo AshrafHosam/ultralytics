@@ -46,6 +46,16 @@ jobs:
       - name: Evaluate at imgsz 640 and 320 on the same 50 images
         run: python lab8/evaluate.py coco_ann/instances_val2017.json
 
+      - name: Randomization check - the same comparison on 3 random samples of 50 images (seeds 1, 2, 3)
+        run: |
+          for seed in 1 2 3; do
+            rm -rf coco_converted lab8_data
+            python lab8/evaluate.py coco_ann/instances_val2017.json $seed
+          done
+          echo "| Sample | Boxes (640) | mAP50 at 640 | Recall at 640 | Boxes (320) | mAP50 at 320 | Recall at 320 |"
+          echo "|---|---:|---:|---:|---:|---:|---:|"
+          cat lab8_report/summary.md
+
       - name: Keep the result report (time-limited)
         if: always()
         uses: actions/upload-artifact@v4

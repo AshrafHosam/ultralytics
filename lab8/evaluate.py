@@ -1,9 +1,11 @@
 # Lab 8: evaluate the pretrained YOLO26n detector on the 50 lowest-ID COCO val2017 images, at two input sizes.
 # Ground truth: the official COCO val2017 annotations (cocodataset.org), converted to YOLO labels by this fork.
-# Usage: python lab8/evaluate.py path/to/instances_val2017.json
+# Usage: python lab8/evaluate.py path/to/instances_val2017.json [seed]
+#   no seed: the 50 lowest image IDs; with a seed: 50 random images drawn with that seed
 import hashlib
 import json
 import os
+import random
 import shutil
 import sys
 import urllib.request
@@ -19,7 +21,9 @@ SIZES = (640, 320)  # 640 is the size the model was trained at
 ANN = Path(sys.argv[1]).resolve()
 DATA = Path("lab8_data").resolve()
 CONVERTED = Path("coco_converted")
-REPORT = Path("lab8_report")
+SEED = int(sys.argv[2]) if len(sys.argv) > 2 else None
+SAMPLE = "lowest IDs" if SEED is None else f"random sample, seed {SEED}"
+REPORT = Path("lab8_report") / ("lowest_ids" if SEED is None else f"seed_{SEED}")
 
 
 def sha256(path):
@@ -27,9 +31,13 @@ def sha256(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-# 1. Pick the 50 lowest image IDs from the official annotation file (a fixed rule, no hand-picking)
+# 1. Pick the images by a fixed rule (no hand-picking): the 50 lowest IDs, or 50 random ones from a seed
 coco = json.loads(ANN.read_text())
-images = sorted(coco["images"], key=lambda im: im["id"])[:N_IMAGES]
+all_images = sorted(coco["images"], key=lambda im: im["id"])
+if SEED is None:
+    images = all_images[:N_IMAGES]
+else:
+    images = sorted(random.Random(SEED).sample(all_images, N_IMAGES), key=lambda im: im["id"])
 expected = {im["id"]: 0 for im in images}  # boxes the converter should keep: not crowd, positive size
 for a in coco["annotations"]:
     if a["image_id"] in expected and not a.get("iscrowd") and a["bbox"][2] > 0 and a["bbox"][3] > 0:
@@ -84,7 +92,7 @@ info = {
     "ultralytics": f"{ultralytics.__version__} from {ultralytics.__file__}",
     "weights": f"yolo26n.pt sha256 {sha256(model.ckpt_path)}",
     "annotations": f"{ANN.name} sha256 {sha256(ANN)}",
-    "images": f"the {N_IMAGES} lowest image IDs of COCO val2017 ({images[0]['id']} to {images[-1]['id']})",
+    "images": f"{N_IMAGES} images of COCO val2017, {SAMPLE} (IDs {images[0]['id']} to {images[-1]['id']})",
 }
 rows = ["| Setting | Images | Labelled boxes | Classes | mAP50 | Recall | Precision | mAP50-95 | ms per image |",
         "|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
@@ -106,6 +114,14 @@ for name, n, a, b in sorted(changes, key=lambda r: r[3] - r[2]):
 
 report = "\n".join([*(f"- {k}: {v}" for k, v in info.items()), "", *rows, "", *per_class])
 print("\n" + report)
-REPORT.mkdir(exist_ok=True)
+REPORT.mkdir(parents=True, exist_ok=True)
 (REPORT / "lab8_results.md").write_text(report + "\n")
 (REPORT / "lab8_results.json").write_text(json.dumps({"info": info, "results": summary}, indent=2))
+
+# One summary line per sample, collected over all runs of this script
+line = f"| {SAMPLE} | " + " | ".join(
+    f"{summary[size]['boxes']} | {summary[size]['mAP50']:.3f} | {summary[size]['recall']:.3f}" for size in SIZES
+) + " |"
+with open(REPORT.parent / "summary.md", "a", encoding="utf-8") as f:
+    f.write(line + "\n")
+print("SUMMARY", line)
