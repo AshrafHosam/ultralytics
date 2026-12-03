@@ -72,19 +72,24 @@ n_found = len(list(img_dir.glob("*.jpg")))
 if n_found != N_IMAGES:
     problems.append(f"{n_found} images downloaded, expected {N_IMAGES}")
 names_match = json_names == yaml_names == model_names
-print(f"Checks: {n_found} images, {sum(expected.values())} labelled boxes, "
-      f"{sum(v > 0 for v in expected.values())} images with objects, class names match: {names_match}")
+print(
+    f"Checks: {n_found} images, {sum(expected.values())} labeled boxes, "
+    f"{sum(v > 0 for v in expected.values())} images with objects, class names match: {names_match}"
+)
 if problems:
     print("Checks FAILED:", *problems, sep="\n  ")
     sys.exit(1)
 
 # 'train' is required by the YOLO data format; nothing is trained here, the images are only evaluated
-YAML.save(DATA / "data.yaml", {"path": str(DATA), "train": "images/val2017", "val": "images/val2017",
-                               "names": dict(enumerate(yaml_names))})
+YAML.save(
+    DATA / "data.yaml",
+    {"path": str(DATA), "train": "images/val2017", "val": "images/val2017", "names": dict(enumerate(yaml_names))},
+)
 
 # 5. Evaluate the same images at both sizes; every other setting stays at the fork's default
-results = {size: model.val(data=str(DATA / "data.yaml"), imgsz=size, device="cpu", batch=16, plots=False)
-           for size in SIZES}
+results = {
+    size: model.val(data=str(DATA / "data.yaml"), imgsz=size, device="cpu", batch=16, plots=False) for size in SIZES
+}
 
 # 6. Report
 info = {
@@ -94,21 +99,35 @@ info = {
     "annotations": f"{ANN.name} sha256 {sha256(ANN)}",
     "images": f"{N_IMAGES} images of COCO val2017, {SAMPLE} (IDs {images[0]['id']} to {images[-1]['id']})",
 }
-rows = ["| Setting | Images | Labelled boxes | Classes | mAP50 | Recall | Precision | mAP50-95 | ms per image |",
-        "|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
+rows = [
+    "| Setting | Images | Labeled boxes | Classes | mAP50 | Recall | Precision | mAP50-95 | ms per image |",
+    "|---|---:|---:|---:|---:|---:|---:|---:|---:|",
+]
 summary = {}
 for size, m in results.items():
     ms = m.speed["preprocess"] + m.speed["inference"] + m.speed["postprocess"]
-    summary[size] = {"images": N_IMAGES, "boxes": int(m.nt_per_class.sum()), "classes": len(m.ap_class_index),
-                     "mAP50": float(m.box.map50), "recall": float(m.box.mr), "precision": float(m.box.mp),
-                     "mAP50-95": float(m.box.map), "ms_per_image": ms, "speed": m.speed}
+    summary[size] = {
+        "images": N_IMAGES,
+        "boxes": int(m.nt_per_class.sum()),
+        "classes": len(m.ap_class_index),
+        "mAP50": float(m.box.map50),
+        "recall": float(m.box.mr),
+        "precision": float(m.box.mp),
+        "mAP50-95": float(m.box.map),
+        "ms_per_image": ms,
+        "speed": m.speed,
+    }
     s = summary[size]
-    rows.append(f"| imgsz={size} | {s['images']} | {s['boxes']} | {s['classes']} | {s['mAP50']:.3f} | "
-                f"{s['recall']:.3f} | {s['precision']:.3f} | {s['mAP50-95']:.3f} | {ms:.1f} |")
+    rows.append(
+        f"| imgsz={size} | {s['images']} | {s['boxes']} | {s['classes']} | {s['mAP50']:.3f} | "
+        f"{s['recall']:.3f} | {s['precision']:.3f} | {s['mAP50-95']:.3f} | {ms:.1f} |"
+    )
 big, small = results[SIZES[0]], results[SIZES[1]]
-per_class = ["| Class | Labelled boxes | AP50 at 640 | AP50 at 320 | Change |", "|---|---:|---:|---:|---:|"]
-changes = [(big.names[c], int(big.nt_per_class[c]), float(big.box.ap50[i]), float(small.box.ap50[i]))
-           for i, c in enumerate(big.ap_class_index)]
+per_class = ["| Class | Labeled boxes | AP50 at 640 | AP50 at 320 | Change |", "|---|---:|---:|---:|---:|"]
+changes = [
+    (big.names[c], int(big.nt_per_class[c]), float(big.box.ap50[i]), float(small.box.ap50[i]))
+    for i, c in enumerate(big.ap_class_index)
+]
 for name, n, a, b in sorted(changes, key=lambda r: r[3] - r[2]):
     per_class.append(f"| {name} | {n} | {a:.3f} | {b:.3f} | {b - a:+.3f} |")
 
@@ -119,9 +138,13 @@ REPORT.mkdir(parents=True, exist_ok=True)
 (REPORT / "lab8_results.json").write_text(json.dumps({"info": info, "results": summary}, indent=2))
 
 # One summary line per sample, collected over all runs of this script
-line = f"| {SAMPLE} | " + " | ".join(
-    f"{summary[size]['boxes']} | {summary[size]['mAP50']:.3f} | {summary[size]['recall']:.3f}" for size in SIZES
-) + " |"
+line = (
+    f"| {SAMPLE} | "
+    + " | ".join(
+        f"{summary[size]['boxes']} | {summary[size]['mAP50']:.3f} | {summary[size]['recall']:.3f}" for size in SIZES
+    )
+    + " |"
+)
 with open(REPORT.parent / "summary.md", "a", encoding="utf-8") as f:
     f.write(line + "\n")
 print("SUMMARY", line)
