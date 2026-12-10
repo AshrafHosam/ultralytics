@@ -7,7 +7,6 @@ import random
 from pathlib import Path
 
 import matplotlib
-
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import pandas as pd
@@ -20,12 +19,12 @@ eligible = complete[complete.production_files > 0]
 candidates = eligible[eligible.test_files > 0].sort_values("pr")
 
 summary = {
-    "retrieved_prs": len(pr),
+    "retrieved_prs": int(len(pr)),
     "incomplete_file_lists_excluded": int((pr.complete_files == 0).sum()),
-    "complete_prs": len(complete),
+    "complete_prs": int(len(complete)),
     "no_production_change": int((complete.production_files == 0).sum()),
-    "eligible_production_changing": len(eligible),
-    "cochange_candidates": len(candidates),
+    "eligible_production_changing": int(len(eligible)),
+    "cochange_candidates": int(len(candidates)),
     "production_only": int(len(eligible) - len(candidates)),
     "candidate_share": round(len(candidates) / len(eligible), 3) if len(eligible) else None,
 }
@@ -37,9 +36,8 @@ summary["selected_for_inspection"] = selected
 (HERE / "selected.txt").write_text("\n".join(map(str, selected)) + "\n")
 print(json.dumps(summary, indent=2))
 
-counts = pd.Series(
-    {"Production + tests": summary["cochange_candidates"], "Production only": summary["production_only"]}
-)
+counts = pd.Series({"Production + tests": summary["cochange_candidates"],
+                    "Production only": summary["production_only"]})
 ax = counts.plot.bar(rot=0, color=["#1f4e79", "#9db3c8"], figsize=(5, 3.2))
 ax.set_ylabel("Number of PRs")
 ax.set_title(f"Eligible production-changing PRs (n = {len(eligible)})", fontsize=10)
