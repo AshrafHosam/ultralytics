@@ -7,11 +7,6 @@ on:
   push:
     branches:
       - 'lab9-*'
-  workflow_dispatch:
-    inputs:
-      limit:
-        description: 'Maximum number of merged PRs to retrieve (50 = handout protocol; 1000 = whole period)'
-        default: '50'
 
 permissions:
   contents: read
@@ -20,12 +15,17 @@ jobs:
   mine:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    # limit 50 = the handout protocol; limit 1000 = every PR merged in the period (added after the first run)
+    strategy:
+      fail-fast: false
+      matrix:
+        limit: ['50', '1000']
     env:
       GH_TOKEN: ${{ github.token }}
       UPSTREAM: ultralytics/ultralytics
       START: '2025-07-01'
       END: '2025-12-31'
-      LIMIT: ${{ inputs.limit || '50' }}
+      LIMIT: ${{ matrix.limit }}
     steps:
       - name: Check out this exact commit
         uses: actions/checkout@v4
