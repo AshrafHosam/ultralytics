@@ -1,0 +1,258 @@
+diff --git a/docs/en/integrations/mnn.md b/docs/en/integrations/mnn.md
+index 2592d2d12e9..22d39163e4c 100644
+--- a/docs/en/integrations/mnn.md
++++ b/docs/en/integrations/mnn.md
+@@ -123,7 +123,7 @@ A function that relies solely on MNN for YOLO11 inference and preprocessing is i
+                 image, (640, 640), 0.0, 0.0, cv2.INTER_LINEAR, -1, [0.0, 0.0, 0.0], [1.0 / 255.0, 1.0 / 255.0, 1.0 / 255.0]
+             )
+             image = image[..., ::-1]  # BGR to RGB
+-            input_var = np.expand_dims(image, 0)
++            input_var = image[None]
+             input_var = MNN.expr.convert(input_var, MNN.expr.NC4HW4)
+             output_var = net.forward(input_var)
+             output_var = MNN.expr.convert(output_var, MNN.expr.NCHW)
+diff --git a/docs/en/integrations/rockchip-rknn.md b/docs/en/integrations/rockchip-rknn.md
+index 01b557a7055..e28a57b84bf 100644
+--- a/docs/en/integrations/rockchip-rknn.md
++++ b/docs/en/integrations/rockchip-rknn.md
+@@ -14,7 +14,7 @@ When deploying computer vision models on embedded devices, especially those powe
+ 
+ !!! note
+ 
+-    This guide has been tested with [Radxa Rock 5B](https://radxa.com/products/rock5/5b/) which is based on Rockchip RK3588 and [Radxa Zero 3W](https://radxa.com/products/zeros/zero3w/) which is based on Rockchip RK3566. It is expected to work across other Rockchip-based devices that support [rknn-toolkit2](https://github.com/airockchip/rknn-toolkit2) such as RK3576, RK3568, RK3562, RV1103, RV1106, RV1103B, RV1106B, RV1126B, and RK2118.
++    This guide has been tested with [Radxa Rock 5B](https://radxa.com/products/rock5/5b/) which is based on Rockchip RK3588 and [Radxa Zero 3W](https://radxa.com/products/zeros/zero3w/) which is based on Rockchip RK3566. It is expected to work across other Rockchip-based devices that support [rknn-toolkit2](https://github.com/airockchip/rknn-toolkit2) such as RK3576, RK3568, RK3562, RV1103, RV1106, RV1103B, RV1106B, RK2118 and RV1126B.
+ 
+ ## What is Rockchip?
+ 
+@@ -80,7 +80,7 @@ For detailed instructions and best practices related to the installation process
+         model = YOLO("yolo11n.pt")
+ 
+         # Export the model to RKNN format
+-        # 'name' can be one of rk3588, rk3576, rk3566, rk3568, rk3562, rv1103, rv1106, rv1103b, rv1106b, rk2118
++        # 'name' can be one of rk3588, rk3576, rk3566, rk3568, rk3562, rv1103, rv1106, rv1103b, rv1106b, rk2118, rv1126b
+         model.export(format="rknn", name="rk3588")  # creates '/yolo11n_rknn_model'
+         ```
+ 
+@@ -88,7 +88,7 @@ For detailed instructions and best practices related to the installation process
+ 
+         ```bash
+         # Export a YOLO11n PyTorch model to RKNN format
+-        # 'name' can be one of rk3588, rk3576, rk3566, rk3568, rk3562, rv1103, rv1106, rv1103b, rv1106b, rk2118
++        # 'name' can be one of rk3588, rk3576, rk3566, rk3568, rk3562, rv1103, rv1106, rv1103b, rv1106b, rk2118, rv1126b
+         yolo export model=yolo11n.pt format=rknn name=rk3588 # creates '/yolo11n_rknn_model'
+         ```
+ 
+@@ -99,7 +99,7 @@ For detailed instructions and best practices related to the installation process
+ | `format` | `str`            | `'rknn'`   | Target format for the exported model, defining compatibility with various deployment environments.                                      |
+ | `imgsz`  | `int` or `tuple` | `640`      | Desired image size for the model input. Can be an integer for square images or a tuple `(height, width)` for specific dimensions.       |
+ | `batch`  | `int`            | `1`        | Specifies export model batch inference size or the max number of images the exported model will process concurrently in `predict` mode. |
+-| `name`   | `str`            | `'rk3588'` | Specifies the Rockchip model (rk3588, rk3576, rk3566, rk3568, rk3562, rv1103, rv1106, rv1103b, rv1106b, rk2118)                         |
++| `name`   | `str`            | `'rk3588'` | Specifies the Rockchip model (rk3588, rk3576, rk3566, rk3568, rk3562, rv1103, rv1106, rv1103b, rv1106b, rk2118, rv1126b)                |
+ | `device` | `str`            | `None`     | Specifies the device for exporting: GPU (`device=0`), CPU (`device=cpu`).                                                               |
+ 
+ !!! tip
+@@ -230,7 +230,7 @@ RKNN models are specifically optimized for Rockchip platforms and their integrat
+ 
+ ### What Rockchip platforms are supported for RKNN model deployment?
+ 
+-The Ultralytics YOLO export to RKNN format supports a wide range of Rockchip platforms, including the popular RK3588, RK3576, RK3566, RK3568, RK3562, RV1103, RV1106, RV1103B, RV1106B, and RK2118. These platforms are commonly found in devices from manufacturers like Radxa, ASUS, Pine64, Orange Pi, Odroid, Khadas, and Banana Pi. This broad support ensures that you can deploy your optimized RKNN models on various Rockchip-powered devices, from single-board computers to industrial systems, taking full advantage of their AI acceleration capabilities for enhanced performance in your computer vision applications.
++The Ultralytics YOLO export to RKNN format supports a wide range of Rockchip platforms, including the popular RK3588, RK3576, RK3566, RK3568, RK3562, RV1103, RV1106, RV1103B, RV1106B, RK2118 and RV1126B. These platforms are commonly found in devices from manufacturers like Radxa, ASUS, Pine64, Orange Pi, Odroid, Khadas, and Banana Pi. This broad support ensures that you can deploy your optimized RKNN models on various Rockchip-powered devices, from single-board computers to industrial systems, taking full advantage of their AI acceleration capabilities for enhanced performance in your computer vision applications.
+ 
+ ### How does the performance of RKNN models compare to other formats on Rockchip devices?
+ 
+diff --git a/examples/RTDETR-ONNXRuntime-Python/main.py b/examples/RTDETR-ONNXRuntime-Python/main.py
+index 2f660029fc4..c8daa611552 100644
+--- a/examples/RTDETR-ONNXRuntime-Python/main.py
++++ b/examples/RTDETR-ONNXRuntime-Python/main.py
+@@ -187,7 +187,7 @@ def preprocess(self) -> np.ndarray:
+         image_data = np.transpose(image_data, (2, 0, 1))  # Channel first
+ 
+         # Expand the dimensions of the image data to match the expected input shape
+-        image_data = np.expand_dims(image_data, axis=0).astype(np.float32)
++        image_data = image_data[None].astype(np.float32)
+ 
+         return image_data
+ 
+diff --git a/examples/YOLOv8-ONNXRuntime/main.py b/examples/YOLOv8-ONNXRuntime/main.py
+index b0f20fe2857..96117b16329 100644
+--- a/examples/YOLOv8-ONNXRuntime/main.py
++++ b/examples/YOLOv8-ONNXRuntime/main.py
+@@ -150,7 +150,7 @@ def preprocess(self) -> tuple[np.ndarray, tuple[int, int]]:
+         image_data = np.transpose(image_data, (2, 0, 1))  # Channel first
+ 
+         # Expand the dimensions of the image data to match the expected input shape
+-        image_data = np.expand_dims(image_data, axis=0).astype(np.float32)
++        image_data = image_data[None].astype(np.float32)
+ 
+         # Return the preprocessed image data
+         return image_data, pad
+diff --git a/tests/test_exports.py b/tests/test_exports.py
+index d530db10bab..067a3d17aab 100644
+--- a/tests/test_exports.py
++++ b/tests/test_exports.py
+@@ -267,10 +267,9 @@ def test_export_imx():
+ @pytest.mark.skipif(not checks.IS_PYTHON_3_10, reason="Axelera export requires Python 3.10")
+ def test_export_axelera():
+     """Test YOLO export to Axelera format."""
+-    model = YOLO(MODEL)
+     # For faster testing, use a smaller calibration dataset
+     # 32 image size crashes axelera export, so use 64
+-    file = model.export(format="axelera", imgsz=64, data="coco8.yaml")
++    file = YOLO(MODEL).export(format="axelera", imgsz=64, data="coco8.yaml")
+     assert Path(file).exists(), f"Axelera export failed, directory not found: {file}"
+     shutil.rmtree(file, ignore_errors=True)  # cleanup
+ 
+diff --git a/ultralytics/data/augment.py b/ultralytics/data/augment.py
+index c75bfaeb47f..fcead71fe03 100644
+--- a/ultralytics/data/augment.py
++++ b/ultralytics/data/augment.py
+@@ -2114,7 +2114,7 @@ def _format_img(self, img: np.ndarray) -> torch.Tensor:
+             torch.Size([3, 100, 100])
+         """
+         if len(img.shape) < 3:
+-            img = np.expand_dims(img, -1)
++            img = img[..., None]
+         img = img.transpose(2, 0, 1)
+         img = np.ascontiguousarray(img[::-1] if random.uniform(0, 1) > self.bgr and img.shape[0] == 3 else img)
+         img = torch.from_numpy(img)
+diff --git a/ultralytics/engine/exporter.py b/ultralytics/engine/exporter.py
+index 9f427638b66..7c7480a555c 100644
+--- a/ultralytics/engine/exporter.py
++++ b/ultralytics/engine/exporter.py
+@@ -172,7 +172,7 @@ def export_formats():
+         ["IMX", "imx", "_imx_model", True, True, ["int8", "fraction", "nms"]],
+         ["RKNN", "rknn", "_rknn_model", False, False, ["batch", "name"]],
+         ["ExecuTorch", "executorch", "_executorch_model", True, False, ["batch"]],
+-        ["Axelera", "axelera", "_axelera_model", False, False, ["batch", "int8"]],
++        ["Axelera", "axelera", "_axelera_model", False, False, ["batch", "int8", "fraction"]],
+     ]
+     return dict(zip(["Format", "Argument", "Suffix", "CPU", "GPU", "Arguments"], zip(*x)))
+ 
+@@ -387,6 +387,8 @@ def __call__(self, model=None) -> str:
+                 self.args.int8 = True
+             if model.task not in {"detect"}:
+                 raise ValueError("Axelera export only supported for detection models.")
++            if not self.args.data:
++                self.args.data = "coco128.yaml"  # Axelera default to coco128.yaml
+         if imx:
+             if not self.args.int8:
+                 LOGGER.warning("IMX export requires int8=True, setting int8=True.")
+@@ -454,10 +456,7 @@ def __call__(self, model=None) -> str:
+             )
+             model.clip_model = None  # openvino int8 export error: https://github.com/ultralytics/ultralytics/pull/18445
+         if self.args.int8 and not self.args.data:
+-            if axelera:
+-                self.args.data = "coco128.yaml"  # Axelera default to coco128.yaml
+-            else:
+-                self.args.data = DEFAULT_CFG.data or TASK2DATA[getattr(model, "task", "detect")]  # assign default data
++            self.args.data = DEFAULT_CFG.data or TASK2DATA[getattr(model, "task", "detect")]  # assign default data
+             LOGGER.warning(
+                 f"INT8 export requires a missing 'data' arg for calibration. Using default 'data={self.args.data}'."
+             )
+@@ -775,13 +774,6 @@ def serialize(ov_model, file):
+             check_requirements("nncf>=2.14.0")
+             import nncf
+ 
+-            def transform_fn(data_item) -> np.ndarray:
+-                """Quantization transform function."""
+-                data_item: torch.Tensor = data_item["img"] if isinstance(data_item, dict) else data_item
+-                assert data_item.dtype == torch.uint8, "Input image must be uint8 for the quantization preprocessing"
+-                im = data_item.numpy().astype(np.float32) / 255.0  # uint8 to fp16/32 and 0-255 to 0.0-1.0
+-                return np.expand_dims(im, 0) if im.ndim == 3 else im
+-
+             # Generate calibration data for integer quantization
+             ignored_scope = None
+             if isinstance(self.model.model[-1], Detect):
+@@ -800,7 +792,7 @@ def transform_fn(data_item) -> np.ndarray:
+ 
+             quantized_ov_model = nncf.quantize(
+                 model=ov_model,
+-                calibration_dataset=nncf.Dataset(self.get_int8_calibration_dataloader(prefix), transform_fn),
++                calibration_dataset=nncf.Dataset(self.get_int8_calibration_dataloader(prefix), self._transform_fn),
+                 preset=nncf.QuantizationPreset.MIXED,
+                 ignored_scope=ignored_scope,
+             )
+@@ -1141,18 +1133,12 @@ def export_axelera(self, prefix=colorstr("Axelera:")):
+         from axelera import compiler
+         from axelera.compiler import CompilerConfig
+ 
+-        self.args.opset = 17
++        self.args.opset = 17  # hardcode opset for Axelera
+         onnx_path = self.export_onnx()
+-        model_name = f"{Path(onnx_path).stem}"
++        model_name = Path(onnx_path).stem
+         export_path = Path(f"{model_name}_axelera_model")
+         export_path.mkdir(exist_ok=True)
+ 
+-        def transform_fn(data_item) -> np.ndarray:
+-            data_item: torch.Tensor = data_item["img"] if isinstance(data_item, dict) else data_item
+-            assert data_item.dtype == torch.uint8, "Input image must be uint8 for the quantization preprocessing"
+-            im = data_item.numpy().astype(np.float32) / 255.0  # uint8 to fp16/32 and 0 - 255 to 0.0 - 1.0
+-            return np.expand_dims(im, 0) if im.ndim == 3 else im
+-
+         if "C2PSA" in self.model.__str__():  # YOLO11
+             config = CompilerConfig(
+                 quantization_scheme="per_tensor_min_max",
+@@ -1178,7 +1164,7 @@ def transform_fn(data_item) -> np.ndarray:
+             model=onnx_path,
+             calibration_dataset=self.get_int8_calibration_dataloader(prefix),
+             config=config,
+-            transform_fn=transform_fn,
++            transform_fn=self._transform_fn,
+         )
+ 
+         compiler.compile(model=qmodel, config=config, output_dir=export_path)
+@@ -1441,6 +1427,14 @@ def _pipeline_coreml(self, model, weights_dir=None, prefix=colorstr("CoreML Pipe
+         LOGGER.info(f"{prefix} pipeline success")
+         return model
+ 
++    @staticmethod
++    def _transform_fn(data_item) -> np.ndarray:
++        """The transformation function for Axelera/OpenVINO quantization preprocessing."""
++        data_item: torch.Tensor = data_item["img"] if isinstance(data_item, dict) else data_item
++        assert data_item.dtype == torch.uint8, "Input image must be uint8 for the quantization preprocessing"
++        im = data_item.numpy().astype(np.float32) / 255.0  # uint8 to fp16/32 and 0 - 255 to 0.0 - 1.0
++        return im[None] if im.ndim == 3 else im
++
+     def add_callback(self, event: str, callback):
+         """Append the given callback to the specified event."""
+         self.callbacks[event].append(callback)
+diff --git a/ultralytics/nn/autobackend.py b/ultralytics/nn/autobackend.py
+index 2d182ea6cb2..58d3b4263be 100644
+--- a/ultralytics/nn/autobackend.py
++++ b/ultralytics/nn/autobackend.py
+@@ -603,10 +603,9 @@ def torch_to_mnn(x):
+             w = Path(w)
+             if (found := next(w.rglob("*.axm"), None)) is None:
+                 raise FileNotFoundError(f"No .axm file found in: {w}")
+-            w = found
+ 
+-            ax_model = op.load(str(w))
+-            metadata = w.parent / "metadata.yaml"
++            ax_model = op.load(str(found))
++            metadata = found.parent / "metadata.yaml"
+ 
+         # ExecuTorch
+         elif pte:
+@@ -836,8 +835,7 @@ def callback(request, userdata):
+ 
+         # Axelera
+         elif self.axelera:
+-            im = im.cpu()
+-            y = self.ax_model(im)
++            y = self.ax_model(im.cpu())
+ 
+         # ExecuTorch
+         elif self.pte:
+diff --git a/ultralytics/trackers/utils/matching.py b/ultralytics/trackers/utils/matching.py
+index fa021183ba2..b514dce968d 100644
+--- a/ultralytics/trackers/utils/matching.py
++++ b/ultralytics/trackers/utils/matching.py
+@@ -149,6 +149,6 @@ def fuse_score(cost_matrix: np.ndarray, detections: list) -> np.ndarray:
+         return cost_matrix
+     iou_sim = 1 - cost_matrix
+     det_scores = np.array([det.score for det in detections])
+-    det_scores = np.expand_dims(det_scores, axis=0).repeat(cost_matrix.shape[0], axis=0)
++    det_scores = det_scores[None].repeat(cost_matrix.shape[0], axis=0)
+     fuse_sim = iou_sim * det_scores
+     return 1 - fuse_sim  # fuse_cost

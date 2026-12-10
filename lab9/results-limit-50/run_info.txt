@@ -1,0 +1,7 @@
+retrieved_at_utc: 2026-12-10T12:59:16Z
+fork_commit: 7d81ea446bfad1e036eb757890ca193c831b639e
+query: gh pr list --repo ultralytics/ultralytics --state merged --search merged:2025-07-01..2025-12-31 --limit 50
+gh version 2.106.0 (2026-11-25)
+upstream access: ultralytics/ultralytics (default branch main)
+Python 3.12.16
+os: Ubuntu 24.04.5 LTS

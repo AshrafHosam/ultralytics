@@ -8,6 +8,10 @@ on:
     branches:
       - 'lab9-*'
   workflow_dispatch:
+    inputs:
+      limit:
+        description: 'Maximum number of merged PRs to retrieve (50 = handout protocol; 1000 = whole period)'
+        default: '50'
 
 permissions:
   contents: read
@@ -21,7 +25,7 @@ jobs:
       UPSTREAM: ultralytics/ultralytics
       START: '2025-07-01'
       END: '2025-12-31'
-      LIMIT: '50'
+      LIMIT: ${{ inputs.limit || '50' }}
     steps:
       - name: Check out this exact commit
         uses: actions/checkout@v4
@@ -69,7 +73,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: lab9-results
+          name: lab9-results-limit-${{ env.LIMIT }}
           path: |
             lab9/prs.json
             lab9/prs.csv
