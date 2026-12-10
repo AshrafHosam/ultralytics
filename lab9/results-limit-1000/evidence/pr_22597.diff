@@ -1,0 +1,149 @@
+diff --git a/tests/test_python.py b/tests/test_python.py
+index 623bc232049..67db8fc17cb 100644
+--- a/tests/test_python.py
++++ b/tests/test_python.py
+@@ -385,7 +385,46 @@ def test_cfg_init():
+         check_dict_alignment({"a": 1}, {"b": 2})
+     copy_default_cfg()
+     (Path.cwd() / DEFAULT_CFG_PATH.name.replace(".yaml", "_copy.yaml")).unlink(missing_ok=False)
+-    [smart_value(x) for x in {"none", "true", "false"}]
++
++    # Test smart_value() with comprehensive cases
++    # Test None conversion
++    assert smart_value("none") is None
++    assert smart_value("None") is None
++    assert smart_value("NONE") is None
++
++    # Test boolean conversion
++    assert smart_value("true") is True
++    assert smart_value("True") is True
++    assert smart_value("TRUE") is True
++    assert smart_value("false") is False
++    assert smart_value("False") is False
++    assert smart_value("FALSE") is False
++
++    # Test numeric conversion (ast.literal_eval)
++    assert smart_value("42") == 42
++    assert smart_value("-42") == -42
++    assert smart_value("3.14") == 3.14
++    assert smart_value("-3.14") == -3.14
++    assert smart_value("1e-3") == 0.001
++
++    # Test list/tuple conversion (ast.literal_eval)
++    assert smart_value("[1, 2, 3]") == [1, 2, 3]
++    assert smart_value("(1, 2, 3)") == (1, 2, 3)
++    assert smart_value("[640, 640]") == [640, 640]
++
++    # Test dict conversion (ast.literal_eval)
++    assert smart_value("{'a': 1, 'b': 2}") == {"a": 1, "b": 2}
++
++    # Test string fallback (when ast.literal_eval fails)
++    assert smart_value("some_string") == "some_string"
++    assert smart_value("path/to/file") == "path/to/file"
++    assert smart_value("hello world") == "hello world"
++
++    # Test that code injection is prevented (ast.literal_eval safety)
++    # These should return strings, not execute code
++    assert smart_value("__import__('os').system('ls')") == "__import__('os').system('ls')"
++    assert smart_value("eval('1+1')") == "eval('1+1')"
++    assert smart_value("exec('x=1')") == "exec('x=1')"
+ 
+ 
+ def test_utils_init():
+diff --git a/ultralytics/__init__.py b/ultralytics/__init__.py
+index c2513fdd3b8..bf65ecea028 100644
+--- a/ultralytics/__init__.py
++++ b/ultralytics/__init__.py
+@@ -1,6 +1,6 @@
+ # Ultralytics 🚀 AGPL-3.0 License - https://ultralytics.com/license
+ 
+-__version__ = "8.3.225"
++__version__ = "8.3.226"
+ 
+ import importlib
+ import os
+diff --git a/ultralytics/cfg/__init__.py b/ultralytics/cfg/__init__.py
+index e17e35cacca..71949cb1b3d 100644
+--- a/ultralytics/cfg/__init__.py
++++ b/ultralytics/cfg/__init__.py
+@@ -2,6 +2,7 @@
+ 
+ from __future__ import annotations
+ 
++import ast
+ import shutil
+ import subprocess
+ import sys
+@@ -803,7 +804,7 @@ def smart_value(v: str) -> Any:
+ 
+     Notes:
+         - The function uses a case-insensitive comparison for boolean and None values.
+-        - For other types, it attempts to use Python's eval() function, which can be unsafe if used on untrusted input.
++        - For other types, it attempts to use Python's ast.literal_eval() function for safe evaluation.
+         - If no conversion is possible, the original string is returned.
+     """
+     v_lower = v.lower()
+@@ -815,7 +816,7 @@ def smart_value(v: str) -> Any:
+         return False
+     else:
+         try:
+-            return eval(v)
++            return ast.literal_eval(v)
+         except Exception:
+             return v
+ 
+diff --git a/ultralytics/data/loaders.py b/ultralytics/data/loaders.py
+index e655e4f12cf..1ab3eafb0b0 100644
+--- a/ultralytics/data/loaders.py
++++ b/ultralytics/data/loaders.py
+@@ -123,7 +123,7 @@ def __init__(self, sources: str = "file.streams", vid_stride: int = 1, buffer: b
+             if urllib.parse.urlparse(s).hostname in {"www.youtube.com", "youtube.com", "youtu.be"}:  # YouTube video
+                 # YouTube format i.e. 'https://www.youtube.com/watch?v=Jsn8D3aC840' or 'https://youtu.be/Jsn8D3aC840'
+                 s = get_best_youtube_url(s)
+-            s = eval(s) if s.isnumeric() else s  # i.e. s = '0' local webcam
++            s = int(s) if s.isnumeric() else s  # i.e. s = '0' local webcam
+             if s == 0 and (IS_COLAB or IS_KAGGLE):
+                 raise NotImplementedError(
+                     "'source=0' webcam not supported in Colab and Kaggle notebooks. "
+diff --git a/ultralytics/utils/checks.py b/ultralytics/utils/checks.py
+index c9f2197b127..845cfcb562d 100644
+--- a/ultralytics/utils/checks.py
++++ b/ultralytics/utils/checks.py
+@@ -2,6 +2,7 @@
+ 
+ from __future__ import annotations
+ 
++import ast
+ import functools
+ import glob
+ import inspect
+@@ -135,7 +136,7 @@ def check_imgsz(imgsz, stride=32, min_dim=1, max_dim=2, floor=0):
+     elif isinstance(imgsz, (list, tuple)):
+         imgsz = list(imgsz)
+     elif isinstance(imgsz, str):  # i.e. '640' or '[640,640]'
+-        imgsz = [int(imgsz)] if imgsz.isnumeric() else eval(imgsz)
++        imgsz = [int(imgsz)] if imgsz.isnumeric() else ast.literal_eval(imgsz)
+     else:
+         raise TypeError(
+             f"'imgsz={imgsz}' is of invalid type {type(imgsz).__name__}. "
+diff --git a/ultralytics/utils/triton.py b/ultralytics/utils/triton.py
+index 9407c5d7062..ec7fce1f86c 100644
+--- a/ultralytics/utils/triton.py
++++ b/ultralytics/utils/triton.py
+@@ -2,6 +2,7 @@
+ 
+ from __future__ import annotations
+ 
++import ast
+ from urllib.parse import urlsplit
+ 
+ import numpy as np
+@@ -83,7 +84,7 @@ def __init__(self, url: str, endpoint: str = "", scheme: str = ""):
+         self.np_input_formats = [type_map[x] for x in self.input_formats]
+         self.input_names = [x["name"] for x in config["input"]]
+         self.output_names = [x["name"] for x in config["output"]]
+-        self.metadata = eval(config.get("parameters", {}).get("metadata", {}).get("string_value", "None"))
++        self.metadata = ast.literal_eval(config.get("parameters", {}).get("metadata", {}).get("string_value", "None"))
+ 
+     def __call__(self, *inputs: np.ndarray) -> list[np.ndarray]:
+         """Call the model with the given inputs and return inference results.
