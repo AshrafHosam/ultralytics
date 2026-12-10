@@ -1,0 +1,80 @@
+# Lab 9 (R2): mine merged PRs of the upstream repository ultralytics/ultralytics
+# merged in the second half of 2025, count production/test co-change candidates,
+# and save the diffs of the candidates selected for manual inspection.
+name: Lab9 - Mine production/test co-change
+
+on:
+  push:
+    branches:
+      - 'lab9-*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mine:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      UPSTREAM: ultralytics/ultralytics
+      START: '2025-07-01'
+      END: '2025-12-31'
+      LIMIT: '50'
+    steps:
+      - name: Check out this exact commit
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install the analysis packages
+        run: pip install pandas matplotlib
+
+      - name: Check GitHub CLI login (handout Phase 3)
+        run: gh auth status || echo "gh auth status returned an error (the upstream access check below is what matters)"
+
+      - name: Record the setup and the exact query
+        run: |
+          {
+            echo "retrieved_at_utc: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo "fork_commit: ${{ github.sha }}"
+            echo "query: gh pr list --repo $UPSTREAM --state merged --search merged:$START..$END --limit $LIMIT"
+            gh --version | head -1
+            gh api "repos/$UPSTREAM" --jq '"upstream access: " + .full_name + " (default branch " + .default_branch + ")"'
+            python --version
+            . /etc/os-release && echo "os: $PRETTY_NAME"
+          } | tee lab9/run_info.txt
+
+      - name: Mine merged PRs (Appendix A helper)
+        run: python lab9/pr_mining.py "$UPSTREAM" "$START" "$END" "$LIMIT"
+
+      - name: Count co-change candidates and select PRs for inspection
+        run: python lab9/analyze.py
+
+      - name: Save evidence for the selected PRs (description, discussion, files, diff)
+        run: |
+          mkdir -p lab9/evidence
+          while read -r n; do
+            [ -z "$n" ] && continue
+            gh pr view "$n" --repo "$UPSTREAM" --json number,title,url,author,body,createdAt,mergedAt,files,comments,reviews > "lab9/evidence/pr_$n.json"
+            gh pr diff "$n" --repo "$UPSTREAM" > "lab9/evidence/pr_$n.diff" || echo "diff not available from the API for PR $n" > "lab9/evidence/pr_$n.diff"
+          done < lab9/selected.txt
+          ls -la lab9/evidence
+
+      - name: Upload the results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lab9-results
+          path: |
+            lab9/prs.json
+            lab9/prs.csv
+            lab9/summary.json
+            lab9/selected.txt
+            lab9/cochange.png
+            lab9/run_info.txt
+            lab9/evidence/
