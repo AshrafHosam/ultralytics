@@ -1,1 +1,93 @@
-{"author":{"id":"MDQ6VXNlcjMyMjA2NTEx","is_bot":false,"login":"Y-T-G","name":"Mohammed Yasin"},"body":"Fixes ULTRALYTICS-21DQ\r\n\r\n**MRE**\r\n```\r\nyolo val data=coco128.yaml visualize\r\n```\r\n<!--\r\nThank you 🙏 for your contribution to [Ultralytics](https://www.ultralytics.com/) 🚀! Your effort in enhancing our repositories is greatly appreciated. To streamline the process and assist us in integrating your Pull Request (PR) effectively, please follow these steps:\r\n\r\n1. Check for Existing Contributions: Before submitting, kindly explore existing PRs to ensure your contribution is unique and complementary.\r\n2. Link Related Issues: If your PR addresses an open issue, please link it in your submission. This helps us better understand the context and impact of your contribution.\r\n3. Elaborate Your Changes: Clearly articulate the purpose of your PR. Whether it's a bug fix or a new feature, a detailed description aids in a smoother integration process.\r\n4. Ultralytics Contributor License Agreement (CLA): To uphold the quality and integrity of our project, we require all contributors to sign the CLA. Please confirm your agreement by commenting below:\r\n\r\n    I have read the CLA Document and I sign the CLA\r\n\r\nFor more detailed guidance and best practices on contributing, refer to our ✅ [Contributing Guide](https://docs.ultralytics.com/help/contributing/). Your adherence to these guidelines ensures a faster and more effective review process.\r\n-->\r\n\r\n\r\n## 🛠️ PR Summary\n\n<sub>Made with ❤️ by [Ultralytics Actions](https://github.com/ultralytics/actions)<sub>\n\n### 🌟 Summary\nImproves validation visualization robustness and test coverage, ensuring YOLO validation plots are stable even with empty or list-based inputs. 🛠️🖼️\n\n### 📊 Key Changes\n- Tests: Added `visualize` flag to `yolo val` CLI tests to exercise visualization during validation.\n- Metrics: Hardened `plot_matches()` to handle list-based or empty `bboxes` safely by:\n  - Using `len(mbatch[\"bboxes\"])` instead of `.shape[0]`\n  - Creating consistent empty tensors when no labels exist (`torch.empty(0)`)\n  - Ensuring default confidences are set correctly for empty cases\n\n### 🎯 Purpose & Impact\n- More robust validation visualizations with fewer edge-case errors (e.g., empty matches).\n- Improved test coverage to catch visualization regressions early.\n- No breaking changes; users can safely use `yolo val ... visualize` for YOLO11/YOLO12 models and expect stable output saved under visualizations. ✅","comments":[{"id":"IC_kwDOH-jzvc7GANB8","author":{"login":"UltralyticsAssistant"},"authorAssociation":"MEMBER","body":"👋 Hello @Y-T-G, thank you for submitting an `ultralytics/ultralytics` 🚀 PR! This is an automated response — an Ultralytics engineer will review and assist soon. In the meantime, to help ensure a seamless integration of your work, please review the checklist below:\n\n- ✅ **Define a Purpose**: Clearly explain the purpose of your fix or feature in your PR description, and link to any [relevant issues](https://github.com/ultralytics/ultralytics/issues). Ensure your commit messages are clear, concise, and adhere to the project's conventions.\n- ✅ **Synchronize with Source**: Confirm your PR is synchronized with the `ultralytics/ultralytics` `main` branch. If it's behind, update it by clicking the 'Update branch' button or by running `git pull` and `git merge main` locally.\n- ✅ **Ensure CI Checks Pass**: Verify all Ultralytics [Continuous Integration (CI)](https://docs.ultralytics.com/help/CI/) checks are passing. If any checks fail, please address the issues.\n- ✅ **Update Documentation**: Update the relevant [documentation](https://docs.ultralytics.com/) for any new or modified features.\n- ✅ **Add Tests**: If applicable, include or update tests to cover your changes, and confirm that all tests are passing.\n- ✅ **Sign the CLA**: Please ensure you have signed our [Contributor License Agreement](https://docs.ultralytics.com/help/CLA/) if this is your first Ultralytics PR by writing \"I have read the CLA Document and I sign the CLA\" in a new message.\n- ✅ **Minimize Changes**: Limit your changes to the **minimum** necessary for your bug fix or feature addition. _\"It is not daily increase but daily decrease, hack away the unessential. The closer to the source, the less wastage there is.\"_ — Bruce Lee\n\nSince this PR addresses an `AttributeError` encountered during validation with `visualize`, please also:\n- 📌 Provide a brief Minimum Reproducible Example (MRE) in the PR description showing the exact CLI command and environment context that previously triggered the error (e.g., `yolo val ... visualize`) so we can validate the fix end-to-end.\n- 🧪 Confirm that the updated CLI test you added (with `visualize`) passes locally and in CI.\n\nFor more guidance, please refer to our [Contributing Guide](https://docs.ultralytics.com/help/contributing/). Don’t hesitate to leave a comment if you have any questions. Thank you for contributing to Ultralytics! 🚀","createdAt":"2025-09-23T00:05:49Z","includesCreatedEdit":false,"isMinimized":false,"minimizedReason":"","reactionGroups":[],"url":"https://github.com/ultralytics/ultralytics/pull/22194#issuecomment-3321942140","viewerDidAuthor":false},{"id":"IC_kwDOH-jzvc7GANzo","author":{"login":"codecov"},"authorAssociation":"NONE","body":"## [Codecov](https://app.codecov.io/gh/ultralytics/ultralytics/pull/22194?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=ultralytics) Report\n:white_check_mark: All modified and coverable lines are covered by tests.\n\n:loudspeaker: Thoughts on this report? [Let us know!](https://github.com/codecov/feedback/issues/255)","createdAt":"2025-09-23T00:07:53Z","includesCreatedEdit":true,"isMinimized":false,"minimizedReason":"","reactionGroups":[],"url":"https://github.com/ultralytics/ultralytics/pull/22194#issuecomment-3321945320","viewerDidAuthor":false},{"id":"IC_kwDOH-jzvc7GCzqQ","author":{"login":"Laughing-q"},"authorAssociation":"MEMBER","body":"@Y-T-G nice catch! Ah I thought there's already tests including `visualize` flag, but seems not. Nice work! \r\n\r\nEDIT: @Y-T-G Oh I think we added it before in wrong place here: https://github.com/ultralytics/ultralytics/blob/5a982d960580fe05a22f0d9d5d7a937e0e3b16ec/tests/test_cli.py#L43-L43, we added to predict test, not val mode.","createdAt":"2025-09-23T06:39:21Z","includesCreatedEdit":true,"isMinimized":false,"minimizedReason":"","reactionGroups":[],"url":"https://github.com/ultralytics/ultralytics/pull/22194#issuecomment-3322624656","viewerDidAuthor":false},{"id":"IC_kwDOH-jzvc7GC09K","author":{"login":"UltralyticsAssistant"},"authorAssociation":"MEMBER","body":"🎉 Merged! Huge thanks to @Y-T-G for leading and to @Laughing-q for the thoughtful contributions in PR [#22194 – Robust validation visualizations and tests](https://github.com/ultralytics/ultralytics/pull/22194).\n\n“Simplicity is the ultimate sophistication.” — Leonardo da Vinci. Your careful handling of empty/list-based inputs and stronger tests embody this—making validation plots more reliable while keeping the user experience seamless.\n\nThis will help users confidently run YOLO11/YOLO12 validations with visualization and get stable outputs saved under visualizations:\n```\nyolo val model=yolo11n.pt data=coco8.yaml visualize=True\n```\n\nAppreciate the polish and foresight here—this kind of quality-focused work elevates the whole project. Thank you! 🙌","createdAt":"2025-09-23T06:41:53Z","includesCreatedEdit":false,"isMinimized":false,"minimizedReason":"","reactionGroups":[],"url":"https://github.com/ultralytics/ultralytics/pull/22194#issuecomment-3322629962","viewerDidAuthor":false},{"id":"IC_kwDOH-jzvc7GDWC_","author":{"login":"Y-T-G"},"authorAssociation":"COLLABORATOR","body":"@Laughing-q Yes, I also remember adding a test. But then I checked the PR and it was in the wrong place.","createdAt":"2025-09-23T07:31:29Z","includesCreatedEdit":false,"isMinimized":false,"minimizedReason":"","reactionGroups":[],"url":"https://github.com/ultralytics/ultralytics/pull/22194#issuecomment-3322765503","viewerDidAuthor":false}],"createdAt":"2025-09-23T00:04:17Z","files":[{"path":"tests/test_cli.py","additions":1,"deletions":1,"changeType":"MODIFIED"},{"path":"ultralytics/utils/metrics.py","additions":3,"deletions":3,"changeType":"MODIFIED"}],"mergedAt":"2025-09-23T06:41:01Z","number":22194,"reviews":[{"id":"PRR_kwDOH-jzvc7CGbHT","author":{"login":"Laughing-q"},"authorAssociation":"MEMBER","body":"","submittedAt":"2025-09-23T06:37:41Z","includesCreatedEdit":false,"reactionGroups":[],"state":"APPROVED","commit":{"oid":"a49c46827557cd82c0deee2ba8b50b28c152742b"}}],"title":"Fix `AttributeError` error for validation with `visualize`","url":"https://github.com/ultralytics/ultralytics/pull/22194"}
+{
+  "author": { "id": "MDQ6VXNlcjMyMjA2NTEx", "is_bot": false, "login": "Y-T-G", "name": "Mohammed Yasin" },
+  "body": "Fixes ULTRALYTICS-21DQ\r\n\r\n**MRE**\r\n```\r\nyolo val data=coco128.yaml visualize\r\n```\r\n<!--\r\nThank you 🙏 for your contribution to [Ultralytics](https://www.ultralytics.com/) 🚀! Your effort in enhancing our repositories is greatly appreciated. To streamline the process and assist us in integrating your Pull Request (PR) effectively, please follow these steps:\r\n\r\n1. Check for Existing Contributions: Before submitting, kindly explore existing PRs to ensure your contribution is unique and complementary.\r\n2. Link Related Issues: If your PR addresses an open issue, please link it in your submission. This helps us better understand the context and impact of your contribution.\r\n3. Elaborate Your Changes: Clearly articulate the purpose of your PR. Whether it's a bug fix or a new feature, a detailed description aids in a smoother integration process.\r\n4. Ultralytics Contributor License Agreement (CLA): To uphold the quality and integrity of our project, we require all contributors to sign the CLA. Please confirm your agreement by commenting below:\r\n\r\n    I have read the CLA Document and I sign the CLA\r\n\r\nFor more detailed guidance and best practices on contributing, refer to our ✅ [Contributing Guide](https://docs.ultralytics.com/help/contributing/). Your adherence to these guidelines ensures a faster and more effective review process.\r\n-->\r\n\r\n\r\n## 🛠️ PR Summary\n\n<sub>Made with ❤️ by [Ultralytics Actions](https://github.com/ultralytics/actions)<sub>\n\n### 🌟 Summary\nImproves validation visualization robustness and test coverage, ensuring YOLO validation plots are stable even with empty or list-based inputs. 🛠️🖼️\n\n### 📊 Key Changes\n- Tests: Added `visualize` flag to `yolo val` CLI tests to exercise visualization during validation.\n- Metrics: Hardened `plot_matches()` to handle list-based or empty `bboxes` safely by:\n  - Using `len(mbatch[\"bboxes\"])` instead of `.shape[0]`\n  - Creating consistent empty tensors when no labels exist (`torch.empty(0)`)\n  - Ensuring default confidences are set correctly for empty cases\n\n### 🎯 Purpose & Impact\n- More robust validation visualizations with fewer edge-case errors (e.g., empty matches).\n- Improved test coverage to catch visualization regressions early.\n- No breaking changes; users can safely use `yolo val ... visualize` for YOLO11/YOLO12 models and expect stable output saved under visualizations. ✅",
+  "comments": [
+    {
+      "id": "IC_kwDOH-jzvc7GANB8",
+      "author": { "login": "UltralyticsAssistant" },
+      "authorAssociation": "MEMBER",
+      "body": "👋 Hello @Y-T-G, thank you for submitting an `ultralytics/ultralytics` 🚀 PR! This is an automated response — an Ultralytics engineer will review and assist soon. In the meantime, to help ensure a seamless integration of your work, please review the checklist below:\n\n- ✅ **Define a Purpose**: Clearly explain the purpose of your fix or feature in your PR description, and link to any [relevant issues](https://github.com/ultralytics/ultralytics/issues). Ensure your commit messages are clear, concise, and adhere to the project's conventions.\n- ✅ **Synchronize with Source**: Confirm your PR is synchronized with the `ultralytics/ultralytics` `main` branch. If it's behind, update it by clicking the 'Update branch' button or by running `git pull` and `git merge main` locally.\n- ✅ **Ensure CI Checks Pass**: Verify all Ultralytics [Continuous Integration (CI)](https://docs.ultralytics.com/help/CI/) checks are passing. If any checks fail, please address the issues.\n- ✅ **Update Documentation**: Update the relevant [documentation](https://docs.ultralytics.com/) for any new or modified features.\n- ✅ **Add Tests**: If applicable, include or update tests to cover your changes, and confirm that all tests are passing.\n- ✅ **Sign the CLA**: Please ensure you have signed our [Contributor License Agreement](https://docs.ultralytics.com/help/CLA/) if this is your first Ultralytics PR by writing \"I have read the CLA Document and I sign the CLA\" in a new message.\n- ✅ **Minimize Changes**: Limit your changes to the **minimum** necessary for your bug fix or feature addition. _\"It is not daily increase but daily decrease, hack away the unessential. The closer to the source, the less wastage there is.\"_ — Bruce Lee\n\nSince this PR addresses an `AttributeError` encountered during validation with `visualize`, please also:\n- 📌 Provide a brief Minimum Reproducible Example (MRE) in the PR description showing the exact CLI command and environment context that previously triggered the error (e.g., `yolo val ... visualize`) so we can validate the fix end-to-end.\n- 🧪 Confirm that the updated CLI test you added (with `visualize`) passes locally and in CI.\n\nFor more guidance, please refer to our [Contributing Guide](https://docs.ultralytics.com/help/contributing/). Don’t hesitate to leave a comment if you have any questions. Thank you for contributing to Ultralytics! 🚀",
+      "createdAt": "2025-09-23T00:05:49Z",
+      "includesCreatedEdit": false,
+      "isMinimized": false,
+      "minimizedReason": "",
+      "reactionGroups": [],
+      "url": "https://github.com/ultralytics/ultralytics/pull/22194#issuecomment-3321942140",
+      "viewerDidAuthor": false
+    },
+    {
+      "id": "IC_kwDOH-jzvc7GANzo",
+      "author": { "login": "codecov" },
+      "authorAssociation": "NONE",
+      "body": "## [Codecov](https://app.codecov.io/gh/ultralytics/ultralytics/pull/22194?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=ultralytics) Report\n:white_check_mark: All modified and coverable lines are covered by tests.\n\n:loudspeaker: Thoughts on this report? [Let us know!](https://github.com/codecov/feedback/issues/255)",
+      "createdAt": "2025-09-23T00:07:53Z",
+      "includesCreatedEdit": true,
+      "isMinimized": false,
+      "minimizedReason": "",
+      "reactionGroups": [],
+      "url": "https://github.com/ultralytics/ultralytics/pull/22194#issuecomment-3321945320",
+      "viewerDidAuthor": false
+    },
+    {
+      "id": "IC_kwDOH-jzvc7GCzqQ",
+      "author": { "login": "Laughing-q" },
+      "authorAssociation": "MEMBER",
+      "body": "@Y-T-G nice catch! Ah I thought there's already tests including `visualize` flag, but seems not. Nice work! \r\n\r\nEDIT: @Y-T-G Oh I think we added it before in wrong place here: https://github.com/ultralytics/ultralytics/blob/5a982d960580fe05a22f0d9d5d7a937e0e3b16ec/tests/test_cli.py#L43-L43, we added to predict test, not val mode.",
+      "createdAt": "2025-09-23T06:39:21Z",
+      "includesCreatedEdit": true,
+      "isMinimized": false,
+      "minimizedReason": "",
+      "reactionGroups": [],
+      "url": "https://github.com/ultralytics/ultralytics/pull/22194#issuecomment-3322624656",
+      "viewerDidAuthor": false
+    },
+    {
+      "id": "IC_kwDOH-jzvc7GC09K",
+      "author": { "login": "UltralyticsAssistant" },
+      "authorAssociation": "MEMBER",
+      "body": "🎉 Merged! Huge thanks to @Y-T-G for leading and to @Laughing-q for the thoughtful contributions in PR [#22194 – Robust validation visualizations and tests](https://github.com/ultralytics/ultralytics/pull/22194).\n\n“Simplicity is the ultimate sophistication.” — Leonardo da Vinci. Your careful handling of empty/list-based inputs and stronger tests embody this—making validation plots more reliable while keeping the user experience seamless.\n\nThis will help users confidently run YOLO11/YOLO12 validations with visualization and get stable outputs saved under visualizations:\n```\nyolo val model=yolo11n.pt data=coco8.yaml visualize=True\n```\n\nAppreciate the polish and foresight here—this kind of quality-focused work elevates the whole project. Thank you! 🙌",
+      "createdAt": "2025-09-23T06:41:53Z",
+      "includesCreatedEdit": false,
+      "isMinimized": false,
+      "minimizedReason": "",
+      "reactionGroups": [],
+      "url": "https://github.com/ultralytics/ultralytics/pull/22194#issuecomment-3322629962",
+      "viewerDidAuthor": false
+    },
+    {
+      "id": "IC_kwDOH-jzvc7GDWC_",
+      "author": { "login": "Y-T-G" },
+      "authorAssociation": "COLLABORATOR",
+      "body": "@Laughing-q Yes, I also remember adding a test. But then I checked the PR and it was in the wrong place.",
+      "createdAt": "2025-09-23T07:31:29Z",
+      "includesCreatedEdit": false,
+      "isMinimized": false,
+      "minimizedReason": "",
+      "reactionGroups": [],
+      "url": "https://github.com/ultralytics/ultralytics/pull/22194#issuecomment-3322765503",
+      "viewerDidAuthor": false
+    }
+  ],
+  "createdAt": "2025-09-23T00:04:17Z",
+  "files": [
+    { "path": "tests/test_cli.py", "additions": 1, "deletions": 1, "changeType": "MODIFIED" },
+    { "path": "ultralytics/utils/metrics.py", "additions": 3, "deletions": 3, "changeType": "MODIFIED" }
+  ],
+  "mergedAt": "2025-09-23T06:41:01Z",
+  "number": 22194,
+  "reviews": [
+    {
+      "id": "PRR_kwDOH-jzvc7CGbHT",
+      "author": { "login": "Laughing-q" },
+      "authorAssociation": "MEMBER",
+      "body": "",
+      "submittedAt": "2025-09-23T06:37:41Z",
+      "includesCreatedEdit": false,
+      "reactionGroups": [],
+      "state": "APPROVED",
+      "commit": { "oid": "a49c46827557cd82c0deee2ba8b50b28c152742b" }
+    }
+  ],
+  "title": "Fix `AttributeError` error for validation with `visualize`",
+  "url": "https://github.com/ultralytics/ultralytics/pull/22194"
+}

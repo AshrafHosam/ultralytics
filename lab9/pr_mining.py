@@ -18,9 +18,7 @@ def classify(path):
     p = PurePosixPath(path.lower())
     if p.suffix not in SOURCE_SUFFIXES:
         return "other"
-    if (set(p.parts[:-1]) & {"test", "tests"}
-            or p.name.startswith("test_")
-            or p.name.endswith(("_test.py", "_test.go"))):
+    if set(p.parts[:-1]) & {"test", "tests"} or p.name.startswith("test_") or p.name.endswith(("_test.py", "_test.go")):
         return "test"
     if path.lower().startswith(PRODUCTION_ROOTS):
         return "production"
@@ -31,9 +29,21 @@ repo, start, end = sys.argv[1:4]
 limit = int(sys.argv[4]) if len(sys.argv) > 4 else 50
 out = Path(__file__).resolve().parent
 fields = "number,title,url,createdAt,mergedAt,additions,deletions,changedFiles,files"
-cmd = ["gh", "pr", "list", "--repo", repo, "--state", "merged",
-       "--search", f"merged:{start}..{end}", "--limit", str(limit),
-       "--json", fields]
+cmd = [
+    "gh",
+    "pr",
+    "list",
+    "--repo",
+    repo,
+    "--state",
+    "merged",
+    "--search",
+    f"merged:{start}..{end}",
+    "--limit",
+    str(limit),
+    "--json",
+    fields,
+]
 raw = subprocess.check_output(cmd)
 (out / "prs.json").write_bytes(raw)
 prs = json.loads(raw)
@@ -43,16 +53,22 @@ for pr in prs:
     complete = len(paths) == pr["changedFiles"]
     production = [p for p in paths if classify(p) == "production"]
     tests = [p for p in paths if classify(p) == "test"]
-    hours = (datetime.fromisoformat(pr["mergedAt"].replace("Z", "+00:00"))
-             - datetime.fromisoformat(pr["createdAt"].replace("Z", "+00:00")))
-    rows.append({"pr": pr["number"], "url": pr["url"],
-                 "integration_hours": hours.total_seconds() / 3600,
-                 "changed_lines": pr["additions"] + pr["deletions"],
-                 "complete_files": int(complete),
-                 "production_files": len(production) if complete else "",
-                 "test_files": len(tests) if complete else "",
-                 "production_paths": "; ".join(production),
-                 "test_paths": "; ".join(tests)})
+    hours = datetime.fromisoformat(pr["mergedAt"].replace("Z", "+00:00")) - datetime.fromisoformat(
+        pr["createdAt"].replace("Z", "+00:00")
+    )
+    rows.append(
+        {
+            "pr": pr["number"],
+            "url": pr["url"],
+            "integration_hours": hours.total_seconds() / 3600,
+            "changed_lines": pr["additions"] + pr["deletions"],
+            "complete_files": int(complete),
+            "production_files": len(production) if complete else "",
+            "test_files": len(tests) if complete else "",
+            "production_paths": "; ".join(production),
+            "test_paths": "; ".join(tests),
+        }
+    )
 
 if not rows:
     raise SystemExit("No merged PRs returned; check the repository and period.")
