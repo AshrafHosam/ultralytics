@@ -1,0 +1,44 @@
+diff --git a/tests/test_python.py b/tests/test_python.py
+index fdb2b1b8446..f0e43c5dff0 100644
+--- a/tests/test_python.py
++++ b/tests/test_python.py
+@@ -673,7 +673,7 @@ def test_yoloe():
+     model.val(data="coco128-seg.yaml", load_vp=True, imgsz=32)
+ 
+     # Train, fine-tune
+-    from ultralytics.models.yolo.yoloe import YOLOEPESegTrainer
++    from ultralytics.models.yolo.yoloe import YOLOEPESegTrainer, YOLOESegTrainerFromScratch
+ 
+     model = YOLOE("yoloe-11s-seg.pt")
+     model.train(
+@@ -683,6 +683,15 @@ def test_yoloe():
+         trainer=YOLOEPESegTrainer,
+         imgsz=32,
+     )
++    # Train, from scratch
++    model = YOLOE("yoloe-11s-seg.yaml")
++    model.train(
++        data=dict(train=dict(yolo_data=["coco128-seg.yaml"]), val=dict(yolo_data=["coco128-seg.yaml"])),
++        epochs=1,
++        close_mosaic=1,
++        trainer=YOLOESegTrainerFromScratch,
++        imgsz=32,
++    )
+ 
+     # prompt-free
+     # predict
+diff --git a/ultralytics/engine/trainer.py b/ultralytics/engine/trainer.py
+index 8395c237392..517080a2006 100644
+--- a/ultralytics/engine/trainer.py
++++ b/ultralytics/engine/trainer.py
+@@ -260,10 +260,6 @@ def _setup_train(self):
+         self.model = self.model.to(self.device)
+         self.set_model_attributes()
+ 
+-        # Initialize loss criterion before compilation for torch.compile compatibility
+-        if hasattr(self.model, "init_criterion"):
+-            self.model.criterion = self.model.init_criterion()
+-
+         # Compile model
+         self.model = attempt_compile(self.model, device=self.device, mode=self.args.compile)
+ 

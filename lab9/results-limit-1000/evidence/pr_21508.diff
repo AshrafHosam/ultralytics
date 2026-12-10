@@ -1,0 +1,28 @@
+diff --git a/tests/test_exports.py b/tests/test_exports.py
+index f3d661d35e6..eb39a03761d 100644
+--- a/tests/test_exports.py
++++ b/tests/test_exports.py
+@@ -71,7 +71,7 @@ def test_export_openvino_matrix(task, dynamic, int8, half, batch, nms):
+         # See https://github.com/ultralytics/ultralytics/actions/runs/8957949304/job/24601616830?pr=10423
+         file = Path(file)
+         file = file.rename(file.with_stem(f"{file.stem}-{uuid.uuid4()}"))
+-    YOLO(file)([SOURCE] * batch, imgsz=64 if dynamic else 32)  # exported model inference
++    YOLO(file)([SOURCE] * batch, imgsz=64 if dynamic else 32, batch=batch)  # exported model inference
+     shutil.rmtree(file, ignore_errors=True)  # retry in case of potential lingering multi-threaded file usage errors
+ 
+ 
+diff --git a/ultralytics/nn/autobackend.py b/ultralytics/nn/autobackend.py
+index e43fc666b53..0e8aca0ad4f 100644
+--- a/ultralytics/nn/autobackend.py
++++ b/ultralytics/nn/autobackend.py
+@@ -695,8 +695,8 @@ def callback(request, userdata):
+                     # Start async inference with userdata=i to specify the position in results list
+                     async_queue.start_async(inputs={self.input_name: im[i : i + 1]}, userdata=i)  # keep image as BCHW
+                 async_queue.wait_all()  # wait for all inference requests to complete
+-                y = np.concatenate([list(r.values())[0] for r in results])
+-
++                y = [list(r.values()) for r in results]
++                y = [np.concatenate(x) for x in zip(*y)]
+             else:  # inference_mode = "LATENCY", optimized for fastest first result at batch-size 1
+                 y = list(self.ov_compiled_model(im).values())
+ 

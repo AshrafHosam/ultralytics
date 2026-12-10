@@ -1,0 +1,87 @@
+{
+  "author": { "id": "MDQ6VXNlcjYxNjEyMzIz", "is_bot": false, "login": "Laughing-q", "name": "Jing Qiu" },
+  "body": "<!--\r\nThank you 🙏 for your contribution to [Ultralytics](https://www.ultralytics.com/) 🚀! Your effort in enhancing our repositories is greatly appreciated. To streamline the process and assist us in integrating your Pull Request (PR) effectively, please follow these steps:\r\n\r\n1. Check for Existing Contributions: Before submitting, kindly explore existing PRs to ensure your contribution is unique and complementary.\r\n2. Link Related Issues: If your PR addresses an open issue, please link it in your submission. This helps us better understand the context and impact of your contribution.\r\n3. Elaborate Your Changes: Clearly articulate the purpose of your PR. Whether it's a bug fix or a new feature, a detailed description aids in a smoother integration process.\r\n4. Ultralytics Contributor License Agreement (CLA): To uphold the quality and integrity of our project, we require all contributors to sign the CLA. Please confirm your agreement by commenting below:\r\n\r\n    I have read the CLA Document and I sign the CLA\r\n\r\nFor more detailed guidance and best practices on contributing, refer to our ✅ [Contributing Guide](https://docs.ultralytics.com/help/contributing/). Your adherence to these guidelines ensures a faster and more effective review process.\r\n-->\n\n## 🛠️ PR Summary\n\n<sub>Made with ❤️ by [Ultralytics Actions](https://www.ultralytics.com/actions)</sub>\n\n### 🌟 Summary\nImproves export/integration robustness (especially Axelera + INT8 calibration) and cleans up several NumPy shape-handling patterns across docs, examples, and core code 🛠️✨\n\n### 📊 Key Changes\n- ✅ **Axelera export enhancements**\n  - Added **`fraction`** to the supported Axelera export arguments list.\n  - Ensures Axelera **defaults to `coco128.yaml`** when `data` isn’t provided (needed for INT8 calibration).\n  - Refactored duplicated quantization preprocessing into a shared `Exporter._transform_fn()` used by both **OpenVINO NNCF** and **Axelera**.\n  - Minor cleanup: hardcodes ONNX opset `17` for Axelera, simplifies model name handling.\n- ✅ **Docs update for Rockchip RKNN**\n  - Updates supported Rockchip targets to include **`rv1126b`** in the RKNN integration guide and parameter tables 🧩\n- ✅ **Consistency/performance micro-cleanups**\n  - Replaced several `np.expand_dims(..., axis=0)` calls with simpler `x[None]` in:\n    - MNN docs\n    - ONNX Runtime examples (RT-DETR + YOLOv8)\n    - data augmentation formatting\n    - tracker score fusion utility\n- ✅ **Minor backend cleanup**\n  - Axelera `.axm` loading path handling simplified; inference call condensed to `self.ax_model(im.cpu())`.\n\n### 🎯 Purpose & Impact\n- 🚀 **More reliable Axelera INT8 export**: users are less likely to hit calibration failures due to missing `data`, and quantization preprocessing is now consistent across exporters.\n- 🧰 **Cleaner, less duplicated code**: one shared transform function reduces maintenance burden and lowers the chance of exporter-specific preprocessing bugs.\n- 📚 **Better RKNN guidance**: Rockchip users get clearer, up-to-date documentation including `rv1126b`, reducing configuration guesswork.\n- 🧠 **Small readability wins**: consistent NumPy idioms (`x[None]`, `[..., None]`) make examples and utilities easier to follow with no behavior change.",
+  "comments": [
+    {
+      "id": "IC_kwDOH-jzvc7cAgNt",
+      "author": { "login": "codecov" },
+      "authorAssociation": "NONE",
+      "body": "## [Codecov](https://app.codecov.io/gh/ultralytics/ultralytics/pull/23045?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=ultralytics) Report\n:x: Patch coverage is `25.00000%` with `12 lines` in your changes missing coverage. Please review.\n| [Files with missing lines](https://app.codecov.io/gh/ultralytics/ultralytics/pull/23045?dropdown=coverage&src=pr&el=tree&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=ultralytics) | Patch % | Lines |\n|---|---|---|\n| [ultralytics/engine/exporter.py](https://app.codecov.io/gh/ultralytics/ultralytics/pull/23045?src=pr&el=tree&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=ultralytics#diff-dWx0cmFseXRpY3MvZW5naW5lL2V4cG9ydGVyLnB5) | 27.27% | [8 Missing :warning: ](https://app.codecov.io/gh/ultralytics/ultralytics/pull/23045?src=pr&el=tree&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=ultralytics) |\n| [ultralytics/nn/autobackend.py](https://app.codecov.io/gh/ultralytics/ultralytics/pull/23045?src=pr&el=tree&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=ultralytics#diff-dWx0cmFseXRpY3Mvbm4vYXV0b2JhY2tlbmQucHk=) | 0.00% | [3 Missing :warning: ](https://app.codecov.io/gh/ultralytics/ultralytics/pull/23045?src=pr&el=tree&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=ultralytics) |\n| [ultralytics/data/augment.py](https://app.codecov.io/gh/ultralytics/ultralytics/pull/23045?src=pr&el=tree&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=ultralytics#diff-dWx0cmFseXRpY3MvZGF0YS9hdWdtZW50LnB5) | 0.00% | [1 Missing :warning: ](https://app.codecov.io/gh/ultralytics/ultralytics/pull/23045?src=pr&el=tree&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=ultralytics) |\n\n:loudspeaker: Thoughts on this report? [Let us know!](https://github.com/codecov/feedback/issues/255)",
+      "createdAt": "2025-12-25T08:12:33Z",
+      "includesCreatedEdit": true,
+      "isMinimized": false,
+      "minimizedReason": "",
+      "reactionGroups": [],
+      "url": "https://github.com/ultralytics/ultralytics/pull/23045#issuecomment-3691119469",
+      "viewerDidAuthor": false
+    },
+    {
+      "id": "IC_kwDOH-jzvc7cAgXg",
+      "author": { "login": "UltralyticsAssistant" },
+      "authorAssociation": "MEMBER",
+      "body": "👋 Hello @Laughing-q, thank you for submitting a `ultralytics/ultralytics` 🚀 PR! This is an automated message to help with review—an Ultralytics engineer will assist shortly. A few quick checks to keep things moving smoothly 🙂\n\n-✅ **Define a Purpose**: Clearly explain the purpose of your fix or feature in your PR description, and link to any [relevant issues](https://github.com/ultralytics/ultralytics/issues). Ensure your commit messages are clear, concise, and adhere to the project's conventions.\n-✅ **Synchronize with Source**: Confirm your PR is synchronized with the `ultralytics/ultralytics` `main` branch. If it's behind, update it by clicking the 'Update branch' button or by running `git pull` and `git merge main` locally.\n-✅ **Ensure CI Checks Pass**: Verify all Ultralytics [Continuous Integration (CI)](https://docs.ultralytics.com/help/CI/) checks are passing. If any checks fail, please address the issues.\n-✅ **Update Documentation**: Update the relevant [documentation](https://docs.ultralytics.com/) for any new or modified features.\n-✅ **Add Tests**: If applicable, include or update tests to cover your changes, and confirm that all tests are passing.\n-✅ **Sign the CLA**: Please ensure you have signed our [Contributor License Agreement](https://docs.ultralytics.com/help/CLA/) if this is your first Ultralytics PR by writing \"I have read the CLA Document and I sign the CLA\" in a new message.\n-✅ **Minimize Changes**: Limit your changes to the **minimum** necessary for your bug fix or feature addition. _\"It is not daily increase but daily decrease, hack away the unessential. The closer to the source, the less wastage there is.\"_  — Bruce Lee\n\nFor more guidance, please refer to our [Contributing Guide](https://docs.ultralytics.com/help/contributing/). Don't hesitate to leave a comment if you have any questions. Thank you for contributing to Ultralytics! 🚀",
+      "createdAt": "2025-12-25T08:13:10Z",
+      "includesCreatedEdit": false,
+      "isMinimized": false,
+      "minimizedReason": "",
+      "reactionGroups": [],
+      "url": "https://github.com/ultralytics/ultralytics/pull/23045#issuecomment-3691120096",
+      "viewerDidAuthor": false
+    },
+    {
+      "id": "IC_kwDOH-jzvc7cAoaS",
+      "author": { "login": "Laughing-q" },
+      "authorAssociation": "MEMBER",
+      "body": "## ⚡ Actions Trigger\n\n<sub>Made with ❤️ by [Ultralytics Actions](https://www.ultralytics.com/actions)</sub>\n\nGitHub Actions below triggered via workflow dispatch for this PR at 2025-12-25 08:38:31 UTC with `@ultralytics/run-ci` command:\n\n* ✅ [CI](https://github.com/ultralytics/ultralytics/actions/runs/20502110864): `ci.yml` run 15843\n* ✅ [Publish Docker Images](https://github.com/ultralytics/ultralytics/actions/runs/20502111056): `docker.yml` run 1552",
+      "createdAt": "2025-12-25T08:37:24Z",
+      "includesCreatedEdit": true,
+      "isMinimized": false,
+      "minimizedReason": "",
+      "reactionGroups": [],
+      "url": "https://github.com/ultralytics/ultralytics/pull/23045#issuecomment-3691153042",
+      "viewerDidAuthor": false
+    },
+    {
+      "id": "IC_kwDOH-jzvc7cEi3-",
+      "author": { "login": "UltralyticsAssistant" },
+      "authorAssociation": "MEMBER",
+      "body": "Merged—huge thanks @Laughing-q (and @glenn-jocher for the support and review)! This is a seriously impactful set of improvements that makes exports and integrations feel more “it just works,” especially for Axelera INT8 calibration, while also shaving off duplication and polishing shape-handling across the repo.\n\n> “Perseverance is not a long race; it is many short races one after another.” — Walter Elliot\n\nThis PR is a perfect example of that: lots of thoughtful, practical refinements—`fraction` support, safer Axelera defaults (`coco128.yaml` when `data` is missing), a shared `Exporter._transform_fn()` for consistent quantization preprocessing, clearer RKNN target docs (now including `rv1126b`), and small readability wins like `x[None]`—all adding up to a more robust Ultralytics experience for the community.\n\nAppreciate you both helping keep the YOLO11+ export ecosystem reliable and maintainable.",
+      "createdAt": "2025-12-26T05:43:09Z",
+      "includesCreatedEdit": false,
+      "isMinimized": false,
+      "minimizedReason": "",
+      "reactionGroups": [],
+      "url": "https://github.com/ultralytics/ultralytics/pull/23045#issuecomment-3692178942",
+      "viewerDidAuthor": false
+    }
+  ],
+  "createdAt": "2025-12-25T08:11:48Z",
+  "files": [
+    { "path": "docs/en/integrations/mnn.md", "additions": 1, "deletions": 1, "changeType": "MODIFIED" },
+    { "path": "docs/en/integrations/rockchip-rknn.md", "additions": 5, "deletions": 5, "changeType": "MODIFIED" },
+    { "path": "examples/RTDETR-ONNXRuntime-Python/main.py", "additions": 1, "deletions": 1, "changeType": "MODIFIED" },
+    { "path": "examples/YOLOv8-ONNXRuntime/main.py", "additions": 1, "deletions": 1, "changeType": "MODIFIED" },
+    { "path": "tests/test_exports.py", "additions": 1, "deletions": 2, "changeType": "MODIFIED" },
+    { "path": "ultralytics/data/augment.py", "additions": 1, "deletions": 1, "changeType": "MODIFIED" },
+    { "path": "ultralytics/engine/exporter.py", "additions": 16, "deletions": 22, "changeType": "MODIFIED" },
+    { "path": "ultralytics/nn/autobackend.py", "additions": 3, "deletions": 5, "changeType": "MODIFIED" },
+    { "path": "ultralytics/trackers/utils/matching.py", "additions": 1, "deletions": 1, "changeType": "MODIFIED" }
+  ],
+  "mergedAt": "2025-12-26T05:42:20Z",
+  "number": 23045,
+  "reviews": [
+    {
+      "id": "PRR_kwDOH-jzvc7XSriE",
+      "author": { "login": "UltralyticsAssistant" },
+      "authorAssociation": "MEMBER",
+      "body": "## 🔍 PR Review\n\n<sub>Made with ❤️ by [Ultralytics Actions](https://www.ultralytics.com/actions)</sub>\n\nPR looks clean. The Numpy indexing changes (`x[None]`, `[..., None]`) are safe equivalents in the touched contexts, the Axelera export default `data` handling remains consistent (now set earlier for Axelera-only), and the shared quantization `_transform_fn` refactor removes duplication without changing behavior. No actionable issues found in the provided diff.",
+      "submittedAt": "2025-12-25T08:13:42Z",
+      "includesCreatedEdit": false,
+      "reactionGroups": [],
+      "state": "APPROVED",
+      "commit": { "oid": "bb55db9a7b368acf9d8dae5b6490b8ec837556ac" }
+    }
+  ],
+  "title": "Update docs and minor code optimization",
+  "url": "https://github.com/ultralytics/ultralytics/pull/23045"
+}

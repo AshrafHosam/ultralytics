@@ -1,0 +1,106 @@
+{
+  "author": { "id": "MDQ6VXNlcjYxNjEyMzIz", "is_bot": false, "login": "Laughing-q", "name": "Jing Qiu" },
+  "body": "<!--\r\nThank you 🙏 for your contribution to [Ultralytics](https://www.ultralytics.com/) 🚀! Your effort in enhancing our repositories is greatly appreciated. To streamline the process and assist us in integrating your Pull Request (PR) effectively, please follow these steps:\r\n\r\n1. Check for Existing Contributions: Before submitting, kindly explore existing PRs to ensure your contribution is unique and complementary.\r\n2. Link Related Issues: If your PR addresses an open issue, please link it in your submission. This helps us better understand the context and impact of your contribution.\r\n3. Elaborate Your Changes: Clearly articulate the purpose of your PR. Whether it's a bug fix or a new feature, a detailed description aids in a smoother integration process.\r\n4. Ultralytics Contributor License Agreement (CLA): To uphold the quality and integrity of our project, we require all contributors to sign the CLA. Please confirm your agreement by commenting below:\r\n\r\n    I have read the CLA Document and I sign the CLA\r\n\r\nFor more detailed guidance and best practices on contributing, refer to our ✅ [Contributing Guide](https://docs.ultralytics.com/help/contributing/). Your adherence to these guidelines ensures a faster and more effective review process.\r\n-->\r\n\n\n## 🛠️ PR Summary\n\n<sub>Made with ❤️ by [Ultralytics Actions](https://github.com/ultralytics/actions)<sub>\n\n### 🌟 Summary\nImproves OpenVINO model export and inference handling for better batch processing support in Ultralytics.\n\n### 📊 Key Changes\n- Updates test and inference code to explicitly handle batch size during OpenVINO model export and inference.\n- Refines how inference results are concatenated for batched outputs, ensuring correct output structure.\n\n### 🎯 Purpose & Impact\n- 🏃‍♂️ Enables more reliable and accurate batch inference with OpenVINO-exported models.\n- 🧪 Improves test coverage and robustness for batch processing scenarios.\n- 🚀 Users exporting models to OpenVINO will experience smoother, more predictable results when running inference on batches of images.",
+  "comments": [
+    {
+      "id": "IC_kwDOH-jzvc65ywKC",
+      "author": { "login": "codecov" },
+      "authorAssociation": "NONE",
+      "body": "## [Codecov](https://app.codecov.io/gh/ultralytics/ultralytics/pull/21508?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=ultralytics) Report\n:x: Patch coverage is `0%` with `2 lines` in your changes missing coverage. Please review.\n| [Files with missing lines](https://app.codecov.io/gh/ultralytics/ultralytics/pull/21508?dropdown=coverage&src=pr&el=tree&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=ultralytics) | Patch % | Lines |\n|---|---|---|\n| [ultralytics/nn/autobackend.py](https://app.codecov.io/gh/ultralytics/ultralytics/pull/21508?src=pr&el=tree&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=ultralytics#diff-dWx0cmFseXRpY3Mvbm4vYXV0b2JhY2tlbmQucHk=) | 0.00% | [2 Missing :warning: ](https://app.codecov.io/gh/ultralytics/ultralytics/pull/21508?src=pr&el=tree&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=ultralytics) |\n\n:loudspeaker: Thoughts on this report? [Let us know!](https://github.com/codecov/feedback/issues/255)",
+      "createdAt": "2025-07-25T09:37:18Z",
+      "includesCreatedEdit": true,
+      "isMinimized": false,
+      "minimizedReason": "",
+      "reactionGroups": [],
+      "url": "https://github.com/ultralytics/ultralytics/pull/21508#issuecomment-3117089410",
+      "viewerDidAuthor": false
+    },
+    {
+      "id": "IC_kwDOH-jzvc65ywS7",
+      "author": { "login": "UltralyticsAssistant" },
+      "authorAssociation": "MEMBER",
+      "body": "👋 Hello @Laughing-q, thank you for submitting an `ultralytics/ultralytics` 🚀 PR! This is an automated response to help streamline the review process—an Ultralytics engineer will be with you soon to provide further assistance.\n\nTo ensure a smooth integration, please review and confirm the following checklist:\n\n- ✅ **Define a Purpose**: Please ensure your PR description clearly explains the purpose of your fix, and link to any [relevant issues](https://github.com/ultralytics/ultralytics/issues). Make sure your commit messages are clear, concise, and follow the project's conventions.\n- ✅ **Synchronize with Source**: Confirm your branch is up to date with the `ultralytics/ultralytics` `main` branch. If not, use the 'Update branch' button or run `git pull` and `git merge main` locally.\n- ✅ **Ensure CI Checks Pass**: Verify that all Ultralytics [Continuous Integration (CI)](https://docs.ultralytics.com/help/CI/) checks are passing. If any checks fail, please resolve them.\n- ✅ **Update Documentation**: If your changes affect existing features or add new ones, please update the relevant [documentation](https://docs.ultralytics.com/).\n- ✅ **Add Tests**: Where applicable, include or update tests to cover your changes, and confirm that all tests pass successfully.\n- ✅ **Sign the CLA**: If this is your first Ultralytics PR, make sure you have signed our [Contributor License Agreement (CLA)](https://docs.ultralytics.com/help/CLA/) by commenting \"I have read the CLA Document and I sign the CLA\".\n- ✅ **Minimize Changes**: Ensure your PR contains only the **minimum** necessary changes related to your fix. _\"It is not daily increase but daily decrease, hack away the unessential. The closer to the source, the less wastage there is.\"_  — Bruce Lee\n\nFor more detailed guidance, please see our [Contributing Guide](https://docs.ultralytics.com/help/contributing/). If you have any questions, feel free to leave a comment below.\n\nThank you for improving Ultralytics! 🚀🦾",
+      "createdAt": "2025-07-25T09:37:32Z",
+      "includesCreatedEdit": false,
+      "isMinimized": false,
+      "minimizedReason": "",
+      "reactionGroups": [],
+      "url": "https://github.com/ultralytics/ultralytics/pull/21508#issuecomment-3117089979",
+      "viewerDidAuthor": false
+    },
+    {
+      "id": "IC_kwDOH-jzvc65yxYO",
+      "author": { "login": "Laughing-q" },
+      "authorAssociation": "MEMBER",
+      "body": "MRE:\r\n```python\r\nfrom ultralytics import YOLO\r\n\r\nmodel = YOLO(\"yolo11n-seg.pt\")\r\nexport_model = model.export(format=\"openvino\", dynamic=True)\r\n\r\nmodel = YOLO(export_model)\r\nmodel.predict([\"ultralytics/assets/bus.jpg\", \"ultralytics/assets/bus.jpg\"], batch=2)[0].show()\r\n```\r\n\r\n```text\r\n  File \"/home/laughing/codes/ultralytics/ultralytics/engine/predictor.py\", line 337, in stream_inference\r\n    self.results = self.postprocess(preds, im, im0s)\r\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"/home/laughing/codes/ultralytics/ultralytics/models/yolo/segment/predict.py\", line 67, in postprocess\r\n    return super().postprocess(preds[0], img, orig_imgs, protos=protos)\r\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"/home/laughing/codes/ultralytics/ultralytics/models/yolo/detect/predict.py\", line 56, in postprocess\r\n    preds = ops.non_max_suppression(\r\n            ^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"/home/laughing/codes/ultralytics/ultralytics/utils/ops.py\", line 261, in non_max_suppression\r\n    xinds = torch.stack([torch.arange(len(i), device=prediction.device) for i in xc])[..., None]  # to track idxs\r\n                                      ^^^^^^\r\n  File \"/home/laughing/miniconda3/lib/python3.12/site-packages/torch/_tensor.py\", line 1132, in __len__\r\n    raise TypeError(\"len() of a 0-d tensor\")\r\nTypeError: len() of a 0-d tensor\r\n```",
+      "createdAt": "2025-07-25T09:39:15Z",
+      "includesCreatedEdit": true,
+      "isMinimized": false,
+      "minimizedReason": "",
+      "reactionGroups": [],
+      "url": "https://github.com/ultralytics/ultralytics/pull/21508#issuecomment-3117094414",
+      "viewerDidAuthor": false
+    },
+    {
+      "id": "IC_kwDOH-jzvc654WhG",
+      "author": { "login": "UltralyticsAssistant" },
+      "authorAssociation": "MEMBER",
+      "body": "🎉 Fantastic work, @Laughing-q and @ambitious-octopus! Your improvements to OpenVINO model export and batch inference are a big leap forward for Ultralytics. As Henry Ford once said, \"Coming together is a beginning, staying together is progress, and working together is success.\" Your collaboration embodies this spirit and brings reliable, scalable batch processing to our users. Thank you for your dedication and for helping shape a smoother experience on Ultralytics HUB and beyond! 🚀",
+      "createdAt": "2025-07-25T15:21:07Z",
+      "includesCreatedEdit": false,
+      "isMinimized": false,
+      "minimizedReason": "",
+      "reactionGroups": [],
+      "url": "https://github.com/ultralytics/ultralytics/pull/21508#issuecomment-3118557254",
+      "viewerDidAuthor": false
+    },
+    {
+      "id": "IC_kwDOH-jzvc66F4G3",
+      "author": { "login": "glenn-jocher" },
+      "authorAssociation": "MEMBER",
+      "body": "@Laughing-q I think this PR is breaking slow CI now. Maybe let's revert this to debug a bit more.",
+      "createdAt": "2025-07-26T16:11:42Z",
+      "includesCreatedEdit": false,
+      "isMinimized": false,
+      "minimizedReason": "",
+      "reactionGroups": [],
+      "url": "https://github.com/ultralytics/ultralytics/pull/21508#issuecomment-3122102711",
+      "viewerDidAuthor": false
+    },
+    {
+      "id": "IC_kwDOH-jzvc66F4et",
+      "author": { "login": "Laughing-q" },
+      "authorAssociation": "MEMBER",
+      "body": "@glenn-jocher let me check this out",
+      "createdAt": "2025-07-26T16:13:40Z",
+      "includesCreatedEdit": false,
+      "isMinimized": false,
+      "minimizedReason": "",
+      "reactionGroups": [],
+      "url": "https://github.com/ultralytics/ultralytics/pull/21508#issuecomment-3122104237",
+      "viewerDidAuthor": false
+    }
+  ],
+  "createdAt": "2025-07-25T09:36:17Z",
+  "files": [
+    { "path": "tests/test_exports.py", "additions": 1, "deletions": 1, "changeType": "MODIFIED" },
+    { "path": "ultralytics/nn/autobackend.py", "additions": 2, "deletions": 2, "changeType": "MODIFIED" }
+  ],
+  "mergedAt": "2025-07-25T15:20:39Z",
+  "number": 21508,
+  "reviews": [
+    {
+      "id": "PRR_kwDOH-jzvc62IAvV",
+      "author": { "login": "francesco-mttl" },
+      "authorAssociation": "CONTRIBUTOR",
+      "body": "tested, all good, nice fix @Laughing-q !",
+      "submittedAt": "2025-07-25T14:10:27Z",
+      "includesCreatedEdit": false,
+      "reactionGroups": [],
+      "state": "APPROVED",
+      "commit": { "oid": "459bee855ac8feb5ef327e99dbecf8e87557c814" }
+    }
+  ],
+  "title": "Fix OpenVINO segment inference when `batch>1`",
+  "url": "https://github.com/ultralytics/ultralytics/pull/21508"
+}

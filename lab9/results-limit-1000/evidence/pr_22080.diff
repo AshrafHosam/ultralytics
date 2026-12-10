@@ -1,0 +1,47 @@
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+index 1d90a4e5774..696259b59c6 100644
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -215,7 +215,7 @@ jobs:
+ 
+   GPU:
+     if: github.repository == 'ultralytics/ultralytics' && (github.event_name != 'workflow_dispatch' || github.event.inputs.gpu == 'true')
+-    timeout-minutes: 20
++    timeout-minutes: 60
+     runs-on: gpu-latest
+     steps:
+       - uses: actions/checkout@v5
+diff --git a/tests/test_cuda.py b/tests/test_cuda.py
+index 2ea83975b74..c0fa23ca420 100644
+--- a/tests/test_cuda.py
++++ b/tests/test_cuda.py
+@@ -76,7 +76,6 @@ def test_export_onnx_matrix(task, dynamic, int8, half, batch, simplify, nms):
+ 
+ 
+ @pytest.mark.slow
+-@pytest.mark.skipif(True, reason="WARNING: Failing TensorRT export tests")
+ @pytest.mark.skipif(not DEVICES, reason="No CUDA devices available")
+ @pytest.mark.parametrize(
+     "task, dynamic, int8, half, batch",
+diff --git a/ultralytics/utils/export.py b/ultralytics/utils/export.py
+index 2a2f49a9360..3c1dde9fd2c 100644
+--- a/ultralytics/utils/export.py
++++ b/ultralytics/utils/export.py
+@@ -98,12 +98,12 @@ def export_engine(
+     # Engine builder
+     builder = trt.Builder(logger)
+     config = builder.create_builder_config()
+-    workspace = int((workspace or 0) * (1 << 30))
++    workspace_bytes = int((workspace or 0) * (1 << 30))
+     is_trt10 = int(trt.__version__.split(".", 1)[0]) >= 10  # is TensorRT >= 10
+-    if is_trt10 and workspace > 0:
+-        config.set_memory_pool_limit(trt.MemoryPoolType.WORKSPACE, workspace)
+-    elif workspace > 0:  # TensorRT versions 7, 8
+-        config.max_workspace_size = workspace
++    if is_trt10 and workspace_bytes > 0:
++        config.set_memory_pool_limit(trt.MemoryPoolType.WORKSPACE, workspace_bytes)
++    elif workspace_bytes > 0:  # TensorRT versions 7, 8
++        config.max_workspace_size = workspace_bytes
+     flag = 1 << int(trt.NetworkDefinitionCreationFlag.EXPLICIT_BATCH)
+     network = builder.create_network(flag)
+     half = builder.platform_has_fast_fp16 and half

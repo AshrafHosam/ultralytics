@@ -1,0 +1,1930 @@
+diff --git a/docs/build_docs.py b/docs/build_docs.py
+index 0b527af122a..5299c5795d7 100644
+--- a/docs/build_docs.py
++++ b/docs/build_docs.py
+@@ -20,6 +20,8 @@
+     - Requires Python and MkDocs to be installed and configured.
+ """
+ 
++from __future__ import annotations
++
+ import os
+ import re
+ import shutil
+@@ -194,7 +196,7 @@ def update_docs_html():
+         shutil.rmtree(macros_dir)
+ 
+ 
+-def update_docs_soup(content: str, html_file: Path = None, max_title_length: int = 70) -> str:
++def update_docs_soup(content: str, html_file: Path | None = None, max_title_length: int = 70) -> str:
+     """Convert plaintext links to HTML hyperlinks, truncate long meta titles, and remove code line hrefs."""
+     soup = BeautifulSoup(content, "html.parser")
+     modified = False
+diff --git a/examples/YOLOv8-Action-Recognition/action_recognition.py b/examples/YOLOv8-Action-Recognition/action_recognition.py
+index ba232b206e6..df8b3e4407e 100644
+--- a/examples/YOLOv8-Action-Recognition/action_recognition.py
++++ b/examples/YOLOv8-Action-Recognition/action_recognition.py
+@@ -95,7 +95,9 @@ def available_model_names() -> list[str]:
+         """
+         return list(TorchVisionVideoClassifier.model_name_to_model_and_weights.keys())
+ 
+-    def preprocess_crops_for_video_cls(self, crops: list[np.ndarray], input_size: list[int] = None) -> torch.Tensor:
++    def preprocess_crops_for_video_cls(
++        self, crops: list[np.ndarray], input_size: list[int] | None = None
++    ) -> torch.Tensor:
+         """
+         Preprocess a list of crops for video classification.
+ 
+@@ -211,7 +213,9 @@ def __init__(
+             model = model.half()
+         self.model = model.eval()
+ 
+-    def preprocess_crops_for_video_cls(self, crops: list[np.ndarray], input_size: list[int] = None) -> torch.Tensor:
++    def preprocess_crops_for_video_cls(
++        self, crops: list[np.ndarray], input_size: list[int] | None = None
++    ) -> torch.Tensor:
+         """
+         Preprocess a list of crops for video classification.
+ 
+@@ -332,7 +336,7 @@ def run(
+     video_cls_overlap_ratio: float = 0.25,
+     fp16: bool = False,
+     video_classifier_model: str = "microsoft/xclip-base-patch32",
+-    labels: list[str] = None,
++    labels: list[str] | None = None,
+ ) -> None:
+     """
+     Run action recognition on a video source using YOLO for object detection and a video classifier.
+diff --git a/examples/YOLOv8-ONNXRuntime/main.py b/examples/YOLOv8-ONNXRuntime/main.py
+index 3669474aade..3dbc63e73fa 100644
+--- a/examples/YOLOv8-ONNXRuntime/main.py
++++ b/examples/YOLOv8-ONNXRuntime/main.py
+@@ -85,13 +85,13 @@ def letterbox(self, img: np.ndarray, new_shape: tuple[int, int] = (640, 640)) ->
+         r = min(new_shape[0] / shape[0], new_shape[1] / shape[1])
+ 
+         # Compute padding
+-        new_unpad = int(round(shape[1] * r)), int(round(shape[0] * r))
++        new_unpad = round(shape[1] * r), round(shape[0] * r)
+         dw, dh = (new_shape[1] - new_unpad[0]) / 2, (new_shape[0] - new_unpad[1]) / 2  # wh padding
+ 
+         if shape[::-1] != new_unpad:  # resize
+             img = cv2.resize(img, new_unpad, interpolation=cv2.INTER_LINEAR)
+-        top, bottom = int(round(dh - 0.1)), int(round(dh + 0.1))
+-        left, right = int(round(dw - 0.1)), int(round(dw + 0.1))
++        top, bottom = round(dh - 0.1), round(dh + 0.1)
++        left, right = round(dw - 0.1), round(dw + 0.1)
+         img = cv2.copyMakeBorder(img, top, bottom, left, right, cv2.BORDER_CONSTANT, value=(114, 114, 114))
+ 
+         return img, (top, left)
+diff --git a/examples/YOLOv8-OpenCV-ONNX-Python/main.py b/examples/YOLOv8-OpenCV-ONNX-Python/main.py
+index fe6df996f74..e841f839c68 100644
+--- a/examples/YOLOv8-OpenCV-ONNX-Python/main.py
++++ b/examples/YOLOv8-OpenCV-ONNX-Python/main.py
+@@ -81,7 +81,7 @@ def main(onnx_model: str, input_image: str) -> list[dict[str, Any]]:
+     # Iterate through output to collect bounding boxes, confidence scores, and class IDs
+     for i in range(rows):
+         classes_scores = outputs[0][i][4:]
+-        (minScore, maxScore, minClassLoc, (x, maxClassIndex)) = cv2.minMaxLoc(classes_scores)
++        (_minScore, maxScore, _minClassLoc, (_x, maxClassIndex)) = cv2.minMaxLoc(classes_scores)
+         if maxScore >= 0.25:
+             box = [
+                 outputs[0][i][0] - (0.5 * outputs[0][i][2]),  # x center - width/2 = left x
+diff --git a/examples/YOLOv8-Region-Counter/yolov8_region_counter.py b/examples/YOLOv8-Region-Counter/yolov8_region_counter.py
+index 48b612cdb3b..3e9c2cfd67b 100644
+--- a/examples/YOLOv8-Region-Counter/yolov8_region_counter.py
++++ b/examples/YOLOv8-Region-Counter/yolov8_region_counter.py
+@@ -87,12 +87,12 @@ def mouse_callback(event: int, x: int, y: int, flags: int, param: Any) -> None:
+ 
+ def run(
+     weights: str = "yolo11n.pt",
+-    source: str = None,
++    source: str | None = None,
+     device: str = "cpu",
+     view_img: bool = False,
+     save_img: bool = False,
+     exist_ok: bool = False,
+-    classes: list[int] = None,
++    classes: list[int] | None = None,
+     line_thickness: int = 2,
+     track_thickness: int = 2,
+     region_thickness: int = 2,
+diff --git a/examples/YOLOv8-Segmentation-ONNXRuntime-Python/main.py b/examples/YOLOv8-Segmentation-ONNXRuntime-Python/main.py
+index 7d9212a4083..f5b31da068c 100644
+--- a/examples/YOLOv8-Segmentation-ONNXRuntime-Python/main.py
++++ b/examples/YOLOv8-Segmentation-ONNXRuntime-Python/main.py
+@@ -97,13 +97,13 @@ def letterbox(self, img: np.ndarray, new_shape: tuple[int, int] = (640, 640)) ->
+         r = min(new_shape[0] / shape[0], new_shape[1] / shape[1])
+ 
+         # Compute padding
+-        new_unpad = int(round(shape[1] * r)), int(round(shape[0] * r))
++        new_unpad = round(shape[1] * r), round(shape[0] * r)
+         dw, dh = (new_shape[1] - new_unpad[0]) / 2, (new_shape[0] - new_unpad[1]) / 2  # wh padding
+ 
+         if shape[::-1] != new_unpad:  # resize
+             img = cv2.resize(img, new_unpad, interpolation=cv2.INTER_LINEAR)
+-        top, bottom = int(round(dh - 0.1)), int(round(dh + 0.1))
+-        left, right = int(round(dw - 0.1)), int(round(dw + 0.1))
++        top, bottom = round(dh - 0.1), round(dh + 0.1)
++        left, right = round(dw - 0.1), round(dw + 0.1)
+         img = cv2.copyMakeBorder(img, top, bottom, left, right, cv2.BORDER_CONSTANT, value=(114, 114, 114))
+ 
+         return img
+diff --git a/examples/YOLOv8-TFLite-Python/main.py b/examples/YOLOv8-TFLite-Python/main.py
+index c8265220471..d98486412f8 100644
+--- a/examples/YOLOv8-TFLite-Python/main.py
++++ b/examples/YOLOv8-TFLite-Python/main.py
+@@ -111,13 +111,13 @@ def letterbox(
+         r = min(new_shape[0] / shape[0], new_shape[1] / shape[1])
+ 
+         # Compute padding
+-        new_unpad = int(round(shape[1] * r)), int(round(shape[0] * r))
++        new_unpad = round(shape[1] * r), round(shape[0] * r)
+         dw, dh = (new_shape[1] - new_unpad[0]) / 2, (new_shape[0] - new_unpad[1]) / 2  # wh padding
+ 
+         if shape[::-1] != new_unpad:  # Resize if needed
+             img = cv2.resize(img, new_unpad, interpolation=cv2.INTER_LINEAR)
+-        top, bottom = int(round(dh - 0.1)), int(round(dh + 0.1))
+-        left, right = int(round(dw - 0.1)), int(round(dw + 0.1))
++        top, bottom = round(dh - 0.1), round(dh + 0.1)
++        left, right = round(dw - 0.1), round(dw + 0.1)
+         img = cv2.copyMakeBorder(img, top, bottom, left, right, cv2.BORDER_CONSTANT, value=(114, 114, 114))
+ 
+         return img, (top / img.shape[0], left / img.shape[1])
+diff --git a/tests/__init__.py b/tests/__init__.py
+index 81267d5afd7..c8752c11872 100644
+--- a/tests/__init__.py
++++ b/tests/__init__.py
+@@ -11,13 +11,13 @@
+ CUDA_IS_AVAILABLE = checks.cuda_is_available()
+ CUDA_DEVICE_COUNT = checks.cuda_device_count()
+ TASK_MODEL_DATA = [(task, WEIGHTS_DIR / TASK2MODEL[task], TASK2DATA[task]) for task in TASKS]
+-MODELS = frozenset(list(TASK2MODEL.values()) + ["yolo11n-grayscale.pt"])
++MODELS = frozenset([*list(TASK2MODEL.values()), "yolo11n-grayscale.pt"])
+ 
+ __all__ = (
+-    "MODEL",
+     "CFG",
++    "CUDA_DEVICE_COUNT",
++    "CUDA_IS_AVAILABLE",
++    "MODEL",
+     "SOURCE",
+     "SOURCES_LIST",
+-    "CUDA_IS_AVAILABLE",
+-    "CUDA_DEVICE_COUNT",
+ )
+diff --git a/tests/conftest.py b/tests/conftest.py
+index 471bc066d2e..512d48c0e82 100644
+--- a/tests/conftest.py
++++ b/tests/conftest.py
+@@ -53,10 +53,10 @@ def pytest_terminal_summary(terminalreporter, exitstatus, config):
+ 
+     # Remove files
+     models = [path for x in {"*.onnx", "*.torchscript"} for path in WEIGHTS_DIR.rglob(x)]
+-    for file in ["decelera_portrait_min.mov", "bus.jpg", "yolo11n.onnx", "yolo11n.torchscript"] + models:
++    for file in ["decelera_portrait_min.mov", "bus.jpg", "yolo11n.onnx", "yolo11n.torchscript", *models]:
+         Path(file).unlink(missing_ok=True)
+ 
+     # Remove directories
+     models = [path for x in {"*.mlpackage", "*_openvino_model"} for path in WEIGHTS_DIR.rglob(x)]
+-    for directory in [WEIGHTS_DIR / "path with spaces"] + models:
++    for directory in [WEIGHTS_DIR / "path with spaces", *models]:
+         shutil.rmtree(directory, ignore_errors=True)
+diff --git a/tests/test_cli.py b/tests/test_cli.py
+index 84e857469d7..f8e8143ea2c 100644
+--- a/tests/test_cli.py
++++ b/tests/test_cli.py
+@@ -82,7 +82,7 @@ def test_fastsam(
+         everything_results = sam_model(s, device="cpu", retina_masks=True, imgsz=320, conf=0.4, iou=0.9)
+ 
+         # Remove small regions
+-        new_masks, _ = Predictor.remove_small_regions(everything_results[0].masks.data, min_area=20)
++        _new_masks, _ = Predictor.remove_small_regions(everything_results[0].masks.data, min_area=20)
+ 
+         # Run inference with bboxes and points and texts prompt at the same time
+         sam_model(source, bboxes=[439, 437, 524, 709], points=[[200, 200]], labels=[1], texts="a photo of a dog")
+diff --git a/tests/test_engine.py b/tests/test_engine.py
+index 7d79ba9be8a..a937b52d572 100644
+--- a/tests/test_engine.py
++++ b/tests/test_engine.py
+@@ -13,7 +13,7 @@
+ from ultralytics.utils import ASSETS, DEFAULT_CFG, WEIGHTS_DIR
+ 
+ 
+-def test_func(*args):  # noqa
++def test_func(*args):
+     """Test function callback for evaluating YOLO model performance metrics."""
+     print("callback test passed")
+ 
+diff --git a/tests/test_integrations.py b/tests/test_integrations.py
+index 7c4c8030d63..9dc67bc6744 100644
+--- a/tests/test_integrations.py
++++ b/tests/test_integrations.py
+@@ -74,7 +74,7 @@ def test_mlflow_keep_run_active():
+ def test_triton(tmp_path):
+     """Test NVIDIA Triton Server functionalities with YOLO model."""
+     check_requirements("tritonclient[all]")
+-    from tritonclient.http import InferenceServerClient  # noqa
++    from tritonclient.http import InferenceServerClient
+ 
+     # Create variables
+     model_name = "yolo"
+diff --git a/tests/test_python.py b/tests/test_python.py
+index ccfdcb32d73..2acd864f346 100644
+--- a/tests/test_python.py
++++ b/tests/test_python.py
+@@ -269,7 +269,7 @@ def on_predict_batch_end(predictor):
+     model.add_callback("on_predict_batch_end", on_predict_batch_end)
+ 
+     dataset = load_inference_source(source=SOURCE)
+-    bs = dataset.bs  # noqa access predictor properties
++    bs = dataset.bs  # access predictor properties
+     results = model.predict(dataset, stream=True, imgsz=160)  # source already setup
+     for r, im0, bs in results:
+         print("test_callback", im0.shape)
+diff --git a/ultralytics/__init__.py b/ultralytics/__init__.py
+index 376e75329d3..d2f7dcc3e43 100644
+--- a/ultralytics/__init__.py
++++ b/ultralytics/__init__.py
+@@ -1,6 +1,6 @@
+ # Ultralytics 🚀 AGPL-3.0 License - https://ultralytics.com/license
+ 
+-__version__ = "8.3.220"
++__version__ = "8.3.221"
+ 
+ import importlib
+ import os
+diff --git a/ultralytics/cfg/__init__.py b/ultralytics/cfg/__init__.py
+index 1b6dedc02a2..9e7f9647959 100644
+--- a/ultralytics/cfg/__init__.py
++++ b/ultralytics/cfg/__init__.py
+@@ -77,7 +77,7 @@
+ 
+ ARGV = sys.argv or ["", ""]  # sometimes sys.argv = []
+ SOLUTIONS_HELP_MSG = f"""
+-    Arguments received: {str(["yolo"] + ARGV[1:])}. Ultralytics 'yolo solutions' usage overview:
++    Arguments received: {["yolo", *ARGV[1:]]!s}. Ultralytics 'yolo solutions' usage overview:
+ 
+         yolo solutions SOLUTION ARGS
+ 
+@@ -107,7 +107,7 @@
+         yolo streamlit-predict
+     """
+ CLI_HELP_MSG = f"""
+-    Arguments received: {str(["yolo"] + ARGV[1:])}. Ultralytics 'yolo' commands use the following syntax:
++    Arguments received: {["yolo", *ARGV[1:]]!s}. Ultralytics 'yolo' commands use the following syntax:
+ 
+         yolo TASK MODE ARGS
+ 
+@@ -276,7 +276,9 @@ def cfg2dict(cfg: str | Path | dict | SimpleNamespace) -> dict:
+     return cfg
+ 
+ 
+-def get_cfg(cfg: str | Path | dict | SimpleNamespace = DEFAULT_CFG_DICT, overrides: dict = None) -> SimpleNamespace:
++def get_cfg(
++    cfg: str | Path | dict | SimpleNamespace = DEFAULT_CFG_DICT, overrides: dict | None = None
++) -> SimpleNamespace:
+     """
+     Load and merge configuration data from a file or dictionary, with optional overrides.
+ 
+@@ -386,7 +388,7 @@ def check_cfg(cfg: dict, hard: bool = True) -> None:
+                 cfg[k] = bool(v)
+ 
+ 
+-def get_save_dir(args: SimpleNamespace, name: str = None) -> Path:
++def get_save_dir(args: SimpleNamespace, name: str | None = None) -> Path:
+     """
+     Return the directory path for saving outputs, derived from arguments or default settings.
+ 
+@@ -462,7 +464,7 @@ def _handle_deprecation(custom: dict) -> dict:
+     return custom
+ 
+ 
+-def check_dict_alignment(base: dict, custom: dict, e: Exception = None) -> None:
++def check_dict_alignment(base: dict, custom: dict, e: Exception | None = None) -> None:
+     """
+     Check alignment between custom and base configuration dictionaries, handling deprecated keys and providing error
+     messages for mismatched keys.
+diff --git a/ultralytics/data/__init__.py b/ultralytics/data/__init__.py
+index a5d258d5df5..f8d6413b670 100644
+--- a/ultralytics/data/__init__.py
++++ b/ultralytics/data/__init__.py
+@@ -14,13 +14,13 @@
+ __all__ = (
+     "BaseDataset",
+     "ClassificationDataset",
++    "GroundingDataset",
+     "SemanticDataset",
++    "YOLOConcatDataset",
+     "YOLODataset",
+     "YOLOMultiModalDataset",
+-    "YOLOConcatDataset",
+-    "GroundingDataset",
+-    "build_yolo_dataset",
+-    "build_grounding",
+     "build_dataloader",
++    "build_grounding",
++    "build_yolo_dataset",
+     "load_inference_source",
+ )
+diff --git a/ultralytics/data/augment.py b/ultralytics/data/augment.py
+index 092a1bd2425..b2a7aa9ccf7 100644
+--- a/ultralytics/data/augment.py
++++ b/ultralytics/data/augment.py
+@@ -477,7 +477,7 @@ def _update_label_text(labels: dict[str, Any]) -> dict[str, Any]:
+         if "texts" not in labels:
+             return labels
+ 
+-        mix_texts = sum([labels["texts"]] + [x["texts"] for x in labels["mix_labels"]], [])
++        mix_texts = [*labels["texts"], *(item for x in labels["mix_labels"] for item in x["texts"])]
+         mix_texts = list({tuple(x) for x in mix_texts})
+         text2id = {text: i for i, text in enumerate(mix_texts)}
+ 
+@@ -1517,7 +1517,7 @@ class RandomFlip:
+         >>> flipped_instances = result["instances"]
+     """
+ 
+-    def __init__(self, p: float = 0.5, direction: str = "horizontal", flip_idx: list[int] = None) -> None:
++    def __init__(self, p: float = 0.5, direction: str = "horizontal", flip_idx: list[int] | None = None) -> None:
+         """
+         Initialize the RandomFlip class with probability and direction.
+ 
+@@ -1664,7 +1664,7 @@ def __init__(
+         self.padding_value = padding_value
+         self.interpolation = interpolation
+ 
+-    def __call__(self, labels: dict[str, Any] = None, image: np.ndarray = None) -> dict[str, Any] | np.ndarray:
++    def __call__(self, labels: dict[str, Any] | None = None, image: np.ndarray = None) -> dict[str, Any] | np.ndarray:
+         """
+         Resize and pad an image for object detection, instance segmentation, or pose estimation tasks.
+ 
+@@ -1701,7 +1701,7 @@ def __call__(self, labels: dict[str, Any] = None, image: np.ndarray = None) -> d
+ 
+         # Compute padding
+         ratio = r, r  # width, height ratios
+-        new_unpad = int(round(shape[1] * r)), int(round(shape[0] * r))
++        new_unpad = round(shape[1] * r), round(shape[0] * r)
+         dw, dh = new_shape[1] - new_unpad[0], new_shape[0] - new_unpad[1]  # wh padding
+         if self.auto:  # minimum rectangle
+             dw, dh = np.mod(dw, self.stride), np.mod(dh, self.stride)  # wh padding
+@@ -1719,8 +1719,8 @@ def __call__(self, labels: dict[str, Any] = None, image: np.ndarray = None) -> d
+             if img.ndim == 2:
+                 img = img[..., None]
+ 
+-        top, bottom = int(round(dh - 0.1)) if self.center else 0, int(round(dh + 0.1))
+-        left, right = int(round(dw - 0.1)) if self.center else 0, int(round(dw + 0.1))
++        top, bottom = round(dh - 0.1) if self.center else 0, round(dh + 0.1)
++        left, right = round(dw - 0.1) if self.center else 0, round(dw + 0.1)
+         h, w, c = img.shape
+         if c == 3:
+             img = cv2.copyMakeBorder(
+@@ -2601,7 +2601,7 @@ def classify_transforms(
+     mean: tuple[float, float, float] = DEFAULT_MEAN,
+     std: tuple[float, float, float] = DEFAULT_STD,
+     interpolation: str = "BILINEAR",
+-    crop_fraction: float = None,
++    crop_fraction: float | None = None,
+ ):
+     """
+     Create a composition of image transforms for classification tasks.
+@@ -2651,11 +2651,11 @@ def classify_augmentations(
+     size: int = 224,
+     mean: tuple[float, float, float] = DEFAULT_MEAN,
+     std: tuple[float, float, float] = DEFAULT_STD,
+-    scale: tuple[float, float] = None,
+-    ratio: tuple[float, float] = None,
++    scale: tuple[float, float] | None = None,
++    ratio: tuple[float, float] | None = None,
+     hflip: float = 0.5,
+     vflip: float = 0.0,
+-    auto_augment: str = None,
++    auto_augment: str | None = None,
+     hsv_h: float = 0.015,  # image HSV-Hue augmentation (fraction)
+     hsv_s: float = 0.4,  # image HSV-Saturation augmentation (fraction)
+     hsv_v: float = 0.4,  # image HSV-Value augmentation (fraction)
+diff --git a/ultralytics/data/base.py b/ultralytics/data/base.py
+index 6a3fea657ad..4586c2743d6 100644
+--- a/ultralytics/data/base.py
++++ b/ultralytics/data/base.py
+@@ -310,7 +310,7 @@ def check_cache_disk(self, safety_margin: float = 0.5) -> bool:
+                 LOGGER.warning(f"{self.prefix}Skipping caching images to disk, directory not writeable")
+                 return False
+         disk_required = b * self.ni / n * (1 + safety_margin)  # bytes required to cache dataset to disk
+-        total, used, free = shutil.disk_usage(Path(self.im_files[0]).parent)
++        total, _used, free = shutil.disk_usage(Path(self.im_files[0]).parent)
+         if disk_required > free:
+             self.cache = None
+             LOGGER.warning(
+diff --git a/ultralytics/data/build.py b/ultralytics/data/build.py
+index c108a476390..6e0a22556a9 100644
+--- a/ultralytics/data/build.py
++++ b/ultralytics/data/build.py
+@@ -211,7 +211,7 @@ def set_epoch(self, epoch):
+         self.epoch = epoch
+ 
+ 
+-def seed_worker(worker_id: int):  # noqa
++def seed_worker(worker_id: int):
+     """Set dataloader worker seed for reproducibility across worker processes."""
+     worker_seed = torch.initial_seed() % 2**32
+     np.random.seed(worker_seed)
+diff --git a/ultralytics/data/converter.py b/ultralytics/data/converter.py
+index 03da39907a3..85f0f6b0121 100644
+--- a/ultralytics/data/converter.py
++++ b/ultralytics/data/converter.py
+@@ -308,7 +308,7 @@ def convert_coco(
+                     continue
+ 
+                 cls = coco80[ann["category_id"] - 1] if cls91to80 else ann["category_id"] - 1  # class
+-                box = [cls] + box.tolist()
++                box = [cls, *box.tolist()]
+                 if box not in bboxes:
+                     bboxes.append(box)
+                     if use_segments and ann.get("segmentation") is not None:
+@@ -321,7 +321,7 @@ def convert_coco(
+                         else:
+                             s = [j for i in ann["segmentation"] for j in i]  # all segments concatenated
+                             s = (np.array(s).reshape(-1, 2) / np.array([w, h])).reshape(-1).tolist()
+-                        s = [cls] + s
++                        s = [cls, *s]
+                         segments.append(s)
+                     if use_keypoints and ann.get("keypoints") is not None:
+                         keypoints.append(
+@@ -730,7 +730,7 @@ def convert_to_multispectral(path: str | Path, n_channels: int = 10, replace: bo
+     path = Path(path)
+     if path.is_dir():
+         # Process directory
+-        im_files = sum((list(path.rglob(f"*.{ext}")) for ext in (IMG_FORMATS - {"tif", "tiff"})), [])
++        im_files = [f for ext in (IMG_FORMATS - {"tif", "tiff"}) for f in path.rglob(f"*.{ext}")]
+         for im_path in im_files:
+             try:
+                 convert_to_multispectral(im_path, n_channels)
+diff --git a/ultralytics/data/dataset.py b/ultralytics/data/dataset.py
+index 17d3fc70a4c..d60b9252828 100644
+--- a/ultralytics/data/dataset.py
++++ b/ultralytics/data/dataset.py
+@@ -548,7 +548,7 @@ def cache_labels(self, path: Path = Path("./labels.cache")) -> dict[str, Any]:
+                     cat2id[cat_name] = len(cat2id)
+                     texts.append([cat_name])
+                 cls = cat2id[cat_name]  # class
+-                box = [cls] + box.tolist()
++                box = [cls, *box.tolist()]
+                 if box not in bboxes:
+                     bboxes.append(box)
+                     if ann.get("segmentation") is not None:
+@@ -565,7 +565,7 @@ def cache_labels(self, path: Path = Path("./labels.cache")) -> dict[str, Any]:
+                                 .reshape(-1)
+                                 .tolist()
+                             )
+-                        s = [cls] + s
++                        s = [cls, *s]
+                         segments.append(s)
+             lb = np.array(bboxes, dtype=np.float32) if len(bboxes) else np.zeros((0, 5), dtype=np.float32)
+ 
+@@ -768,7 +768,7 @@ def __init__(self, root: str, args, augment: bool = False, prefix: str = ""):
+             self.cache_ram = False
+         self.cache_disk = str(args.cache).lower() == "disk"  # cache images on hard drive as uncompressed *.npy files
+         self.samples = self.verify_images()  # filter out bad images
+-        self.samples = [list(x) + [Path(x[0]).with_suffix(".npy"), None] for x in self.samples]  # file, index, npy, im
++        self.samples = [[*list(x), Path(x[0]).with_suffix(".npy"), None] for x in self.samples]  # file, index, npy, im
+         scale = (1.0 - args.scale, 1.0)  # (0.08, 1.0)
+         self.torch_transforms = (
+             classify_augmentations(
+diff --git a/ultralytics/data/loaders.py b/ultralytics/data/loaders.py
+index 39e6e7ff3eb..f90e8c7c54c 100644
+--- a/ultralytics/data/loaders.py
++++ b/ultralytics/data/loaders.py
+@@ -267,7 +267,7 @@ def __init__(self, source: str, channels: int = 3):
+             channels (int): Number of image channels (1 for grayscale, 3 for RGB).
+         """
+         check_requirements("mss")
+-        import mss  # noqa
++        import mss
+ 
+         source, *params = source.split()
+         self.screen, left, top, width, height = 0, None, None, None, None  # default to full screen 0
+@@ -690,7 +690,7 @@ def get_best_youtube_url(url: str, method: str = "pytube") -> str | None:
+ 
+     elif method == "pafy":
+         check_requirements(("pafy", "youtube_dl==2020.12.2"))
+-        import pafy  # noqa
++        import pafy
+ 
+         return pafy.new(url).getbestvideo(preftype="mp4").url
+ 
+diff --git a/ultralytics/data/utils.py b/ultralytics/data/utils.py
+index 158e23342fd..eede1677423 100644
+--- a/ultralytics/data/utils.py
++++ b/ultralytics/data/utils.py
+@@ -460,7 +460,7 @@ def check_det_dataset(dataset: str, autodownload: bool = True) -> dict[str, Any]
+         if not all(x.exists() for x in val):
+             name = clean_url(dataset)  # dataset name with URL auth stripped
+             LOGGER.info("")
+-            m = f"Dataset '{name}' images not found, missing path '{[x for x in val if not x.exists()][0]}'"
++            m = f"Dataset '{name}' images not found, missing path '{next(x for x in val if not x.exists())}'"
+             if s and autodownload:
+                 LOGGER.warning(m)
+             else:
+@@ -747,7 +747,7 @@ def process_images(self) -> Path:
+         return self.im_dir
+ 
+ 
+-def compress_one_image(f: str, f_new: str = None, max_dim: int = 1920, quality: int = 50):
++def compress_one_image(f: str, f_new: str | None = None, max_dim: int = 1920, quality: int = 50):
+     """
+     Compress a single image file to reduced size while preserving its aspect ratio and quality using either the Python
+     Imaging Library (PIL) or OpenCV library. If the input image is smaller than the maximum dimension, it will not be
+diff --git a/ultralytics/engine/exporter.py b/ultralytics/engine/exporter.py
+index 7c8165223b8..ab1b2e24101 100644
+--- a/ultralytics/engine/exporter.py
++++ b/ultralytics/engine/exporter.py
+@@ -636,7 +636,7 @@ def export_onnx(self, prefix=colorstr("ONNX:")):
+         if self.args.simplify:
+             requirements += ["onnxslim>=0.1.71", "onnxruntime" + ("-gpu" if torch.cuda.is_available() else "")]
+         check_requirements(requirements)
+-        import onnx  # noqa
++        import onnx
+ 
+         opset = self.args.opset or best_onnx_opset(onnx, cuda="cuda" in self.device.type)
+         LOGGER.info(f"\n{prefix} starting export with onnx {onnx.__version__} opset {opset}...")
+@@ -785,8 +785,8 @@ def export_paddle(self, prefix=colorstr("PaddlePaddle:")):
+                 "x2paddle",
+             )
+         )
+-        import x2paddle  # noqa
+-        from x2paddle.convert import pytorch2paddle  # noqa
++        import x2paddle
++        from x2paddle.convert import pytorch2paddle
+ 
+         LOGGER.info(f"\n{prefix} starting export with X2Paddle {x2paddle.__version__}...")
+         f = str(self.file).replace(self.file.suffix, f"_paddle_model{os.sep}")
+@@ -801,7 +801,7 @@ def export_mnn(self, prefix=colorstr("MNN:")):
+         f_onnx = self.export_onnx()  # get onnx model first
+ 
+         check_requirements("MNN>=2.9.6")
+-        import MNN  # noqa
++        import MNN
+         from MNN.tools import mnnconvert
+ 
+         # Setup and checks
+@@ -824,7 +824,7 @@ def export_mnn(self, prefix=colorstr("MNN:")):
+     def export_ncnn(self, prefix=colorstr("NCNN:")):
+         """Export YOLO model to NCNN format using PNNX https://github.com/pnnx/pnnx."""
+         check_requirements("ncnn", cmds="--no-deps")  # no deps to avoid installing opencv-python
+-        import ncnn  # noqa
++        import ncnn
+ 
+         LOGGER.info(f"\n{prefix} starting export with NCNN {ncnn.__version__}...")
+         f = Path(str(self.file).replace(self.file.suffix, f"_ncnn_model{os.sep}"))
+@@ -841,7 +841,7 @@ def export_ncnn(self, prefix=colorstr("NCNN:")):
+             system = "macos" if MACOS else "windows" if WINDOWS else "linux-aarch64" if ARM64 else "linux"
+             try:
+                 release, assets = get_github_assets(repo="pnnx/pnnx")
+-                asset = [x for x in assets if f"{system}.zip" in x][0]
++                asset = next(x for x in assets if f"{system}.zip" in x)
+                 assert isinstance(asset, str), "Unable to retrieve PNNX repo assets"  # i.e. pnnx-20250930-macos.zip
+                 LOGGER.info(f"{prefix} successfully found latest PNNX asset file {asset}")
+             except Exception as e:
+@@ -893,7 +893,7 @@ def export_coreml(self, prefix=colorstr("CoreML:")):
+         """Export YOLO model to CoreML format."""
+         mlmodel = self.args.format.lower() == "mlmodel"  # legacy *.mlmodel export format requested
+         check_requirements("coremltools>=8.0")
+-        import coremltools as ct  # noqa
++        import coremltools as ct
+ 
+         LOGGER.info(f"\n{prefix} starting export with coremltools {ct.__version__}...")
+         assert not WINDOWS, "CoreML export is not supported on Windows, please run on macOS or Linux."
+@@ -989,12 +989,12 @@ def export_engine(self, dla=None, prefix=colorstr("TensorRT:")):
+         f_onnx = self.export_onnx()  # run before TRT import https://github.com/ultralytics/ultralytics/issues/7016
+ 
+         try:
+-            import tensorrt as trt  # noqa
++            import tensorrt as trt
+         except ImportError:
+             if LINUX:
+                 cuda_version = torch.version.cuda.split(".")[0]
+                 check_requirements(f"tensorrt-cu{cuda_version}>7.0.0,!=10.1.0")
+-            import tensorrt as trt  # noqa
++            import tensorrt as trt
+         check_version(trt.__version__, ">=7.0.0", hard=True)
+         check_version(trt.__version__, "!=10.1.0", msg="https://github.com/ultralytics/ultralytics/pull/14239")
+ 
+@@ -1024,10 +1024,10 @@ def export_saved_model(self, prefix=colorstr("TensorFlow SavedModel:")):
+         """Export YOLO model to TensorFlow SavedModel format."""
+         cuda = torch.cuda.is_available()
+         try:
+-            import tensorflow as tf  # noqa
++            import tensorflow as tf
+         except ImportError:
+             check_requirements("tensorflow>=2.0.0,<=2.19.0")
+-            import tensorflow as tf  # noqa
++            import tensorflow as tf
+         check_requirements(
+             (
+                 "tf_keras<=2.19.0",  # required by 'onnx2tf' package
+@@ -1113,8 +1113,8 @@ def export_saved_model(self, prefix=colorstr("TensorFlow SavedModel:")):
+     @try_export
+     def export_pb(self, keras_model, prefix=colorstr("TensorFlow GraphDef:")):
+         """Export YOLO model to TensorFlow GraphDef *.pb format https://github.com/leimao/Frozen-Graph-TensorFlow."""
+-        import tensorflow as tf  # noqa
+-        from tensorflow.python.framework.convert_to_constants import convert_variables_to_constants_v2  # noqa
++        import tensorflow as tf
++        from tensorflow.python.framework.convert_to_constants import convert_variables_to_constants_v2
+ 
+         LOGGER.info(f"\n{prefix} starting export with tensorflow {tf.__version__}...")
+         f = self.file.with_suffix(".pb")
+@@ -1130,7 +1130,7 @@ def export_pb(self, keras_model, prefix=colorstr("TensorFlow GraphDef:")):
+     def export_tflite(self, prefix=colorstr("TensorFlow Lite:")):
+         """Export YOLO model to TensorFlow Lite format."""
+         # BUG https://github.com/ultralytics/ultralytics/issues/13436
+-        import tensorflow as tf  # noqa
++        import tensorflow as tf
+ 
+         LOGGER.info(f"\n{prefix} starting export with tensorflow {tf.__version__}...")
+         saved_model = Path(str(self.file).replace(self.file.suffix, "_saved_model"))
+@@ -1215,7 +1215,7 @@ def export_tfjs(self, prefix=colorstr("TensorFlow.js:")):
+         """Export YOLO model to TensorFlow.js format."""
+         check_requirements("tensorflowjs")
+         import tensorflow as tf
+-        import tensorflowjs as tfjs  # noqa
++        import tensorflowjs as tfjs
+ 
+         LOGGER.info(f"\n{prefix} starting export with tensorflowjs {tfjs.__version__}...")
+         f = str(self.file).replace(self.file.suffix, "_web_model")  # js dir
+@@ -1315,7 +1315,7 @@ def _add_tflite_metadata(self, file):
+ 
+     def _pipeline_coreml(self, model, weights_dir=None, prefix=colorstr("CoreML Pipeline:")):
+         """Create CoreML pipeline with NMS for YOLO detection models."""
+-        import coremltools as ct  # noqa
++        import coremltools as ct
+ 
+         LOGGER.info(f"{prefix} starting pipeline with coremltools {ct.__version__}...")
+ 
+diff --git a/ultralytics/engine/model.py b/ultralytics/engine/model.py
+index 07949ca764a..40fda0ae4e9 100644
+--- a/ultralytics/engine/model.py
++++ b/ultralytics/engine/model.py
+@@ -82,7 +82,7 @@ class Model(torch.nn.Module):
+     def __init__(
+         self,
+         model: str | Path | Model = "yolo11n.pt",
+-        task: str = None,
++        task: str | None = None,
+         verbose: bool = False,
+     ) -> None:
+         """
+diff --git a/ultralytics/engine/trainer.py b/ultralytics/engine/trainer.py
+index c26c7488cd1..ebd038a0e98 100644
+--- a/ultralytics/engine/trainer.py
++++ b/ultralytics/engine/trainer.py
+@@ -6,6 +6,8 @@
+     $ yolo mode=train model=yolo11n.pt data=coco8.yaml imgsz=640 epochs=100 batch=16
+ """
+ 
++from __future__ import annotations
++
+ import gc
+ import math
+ import os
+@@ -545,7 +547,7 @@ def _get_memory(self, fraction=False):
+                 total = torch.cuda.get_device_properties(self.device).total_memory
+         return ((memory / total) if total > 0 else 0) if fraction else (memory / 2**30)
+ 
+-    def _clear_memory(self, threshold: float = None):
++    def _clear_memory(self, threshold: float | None = None):
+         """Clear accelerator memory by calling garbage collector and emptying cache."""
+         if threshold:
+             assert 0 <= threshold <= 1, "Threshold must be between 0 and 1."
+@@ -759,9 +761,9 @@ def save_metrics(self, metrics):
+         n = len(metrics) + 2  # number of cols
+         t = time.time() - self.train_time_start
+         self.csv.parent.mkdir(parents=True, exist_ok=True)  # ensure parent directory exists
+-        s = "" if self.csv.exists() else (("%s," * n % tuple(["epoch", "time"] + keys)).rstrip(",") + "\n")  # header
++        s = "" if self.csv.exists() else (("%s," * n % tuple(["epoch", "time", *keys])).rstrip(",") + "\n")  # header
+         with open(self.csv, "a", encoding="utf-8") as f:
+-            f.write(s + ("%.6g," * n % tuple([self.epoch + 1, t] + vals)).rstrip(",") + "\n")
++            f.write(s + ("%.6g," * n % tuple([self.epoch + 1, t, *vals])).rstrip(",") + "\n")
+ 
+     def plot_metrics(self):
+         """Plot metrics from a CSV file."""
+diff --git a/ultralytics/engine/tuner.py b/ultralytics/engine/tuner.py
+index 104d787daa1..bfa0b637b82 100644
+--- a/ultralytics/engine/tuner.py
++++ b/ultralytics/engine/tuner.py
+@@ -257,13 +257,13 @@ def _sync_mongodb_to_csv(self):
+                 return
+ 
+             # Write to CSV
+-            headers = ",".join(["fitness"] + list(self.space.keys())) + "\n"
++            headers = ",".join(["fitness", *list(self.space.keys())]) + "\n"
+             with open(self.tune_csv, "w", encoding="utf-8") as f:
+                 f.write(headers)
+                 for result in all_results:
+                     fitness = result["fitness"]
+                     hyp_values = [result["hyperparameters"][k] for k in self.space.keys()]
+-                    log_row = [round(fitness, 5)] + hyp_values
++                    log_row = [round(fitness, 5), *hyp_values]
+                     f.write(",".join(map(str, log_row)) + "\n")
+ 
+         except Exception as e:
+@@ -344,7 +344,7 @@ def _mutate(
+ 
+         # Update types
+         if "close_mosaic" in hyp:
+-            hyp["close_mosaic"] = int(round(hyp["close_mosaic"]))
++            hyp["close_mosaic"] = round(hyp["close_mosaic"])
+ 
+         return hyp
+ 
+@@ -421,7 +421,7 @@ def __call__(self, model=None, iterations: int = 10, cleanup: bool = True):
+             else:
+                 # Save to CSV only if no MongoDB
+                 log_row = [round(fitness, 5)] + [mutated_hyp[k] for k in self.space.keys()]
+-                headers = "" if self.tune_csv.exists() else (",".join(["fitness"] + list(self.space.keys())) + "\n")
++                headers = "" if self.tune_csv.exists() else (",".join(["fitness", *list(self.space.keys())]) + "\n")
+                 with open(self.tune_csv, "a", encoding="utf-8") as f:
+                     f.write(headers + ",".join(map(str, log_row)) + "\n")
+ 
+diff --git a/ultralytics/hub/__init__.py b/ultralytics/hub/__init__.py
+index d6edcd69e83..443c95add97 100644
+--- a/ultralytics/hub/__init__.py
++++ b/ultralytics/hub/__init__.py
+@@ -1,5 +1,7 @@
+ # Ultralytics 🚀 AGPL-3.0 License - https://ultralytics.com/license
+ 
++from __future__ import annotations
++
+ from ultralytics.data.utils import HUBDatasetStats
+ from ultralytics.hub.auth import Auth
+ from ultralytics.hub.session import HUBTrainingSession
+@@ -7,20 +9,20 @@
+ from ultralytics.utils import LOGGER, SETTINGS, checks
+ 
+ __all__ = (
+-    "PREFIX",
+     "HUB_WEB_ROOT",
++    "PREFIX",
+     "HUBTrainingSession",
+-    "login",
+-    "logout",
+-    "reset_model",
++    "check_dataset",
+     "export_fmts_hub",
+     "export_model",
+     "get_export",
+-    "check_dataset",
++    "login",
++    "logout",
++    "reset_model",
+ )
+ 
+ 
+-def login(api_key: str = None, save: bool = True) -> bool:
++def login(api_key: str | None = None, save: bool = True) -> bool:
+     """
+     Log in to the Ultralytics HUB API using the provided API key.
+ 
+@@ -85,7 +87,7 @@ def export_fmts_hub():
+     """Return a list of HUB-supported export formats."""
+     from ultralytics.engine.exporter import export_formats
+ 
+-    return list(export_formats()["Argument"][1:]) + ["ultralytics_tflite", "ultralytics_coreml"]
++    return [*list(export_formats()["Argument"][1:]), "ultralytics_tflite", "ultralytics_coreml"]
+ 
+ 
+ def export_model(model_id: str = "", format: str = "torchscript"):
+diff --git a/ultralytics/hub/utils.py b/ultralytics/hub/utils.py
+index 865e66898e1..50cc2dae128 100644
+--- a/ultralytics/hub/utils.py
++++ b/ultralytics/hub/utils.py
+@@ -35,8 +35,8 @@ def request_with_credentials(url: str) -> Any:
+     """
+     if not IS_COLAB:
+         raise OSError("request_with_credentials() must run in a Colab environment")
+-    from google.colab import output  # noqa
+-    from IPython import display  # noqa
++    from google.colab import output
++    from IPython import display
+ 
+     display.display(
+         display.Javascript(
+diff --git a/ultralytics/models/__init__.py b/ultralytics/models/__init__.py
+index 8794aafe183..6bb8688f536 100644
+--- a/ultralytics/models/__init__.py
++++ b/ultralytics/models/__init__.py
+@@ -6,4 +6,4 @@
+ from .sam import SAM
+ from .yolo import YOLO, YOLOE, YOLOWorld
+ 
+-__all__ = "YOLO", "RTDETR", "SAM", "FastSAM", "NAS", "YOLOWorld", "YOLOE"  # allow simpler import
++__all__ = "NAS", "RTDETR", "SAM", "YOLO", "YOLOE", "FastSAM", "YOLOWorld"  # allow simpler import
+diff --git a/ultralytics/models/fastsam/__init__.py b/ultralytics/models/fastsam/__init__.py
+index 8c224ac8f9e..31395c04f5f 100644
+--- a/ultralytics/models/fastsam/__init__.py
++++ b/ultralytics/models/fastsam/__init__.py
+@@ -4,4 +4,4 @@
+ from .predict import FastSAMPredictor
+ from .val import FastSAMValidator
+ 
+-__all__ = "FastSAMPredictor", "FastSAM", "FastSAMValidator"
++__all__ = "FastSAM", "FastSAMPredictor", "FastSAMValidator"
+diff --git a/ultralytics/models/nas/__init__.py b/ultralytics/models/nas/__init__.py
+index c36c0a42f03..af82244dc02 100644
+--- a/ultralytics/models/nas/__init__.py
++++ b/ultralytics/models/nas/__init__.py
+@@ -4,4 +4,4 @@
+ from .predict import NASPredictor
+ from .val import NASValidator
+ 
+-__all__ = "NASPredictor", "NASValidator", "NAS"
++__all__ = "NAS", "NASPredictor", "NASValidator"
+diff --git a/ultralytics/models/rtdetr/__init__.py b/ultralytics/models/rtdetr/__init__.py
+index a6d038d652c..2ec9d7bf303 100644
+--- a/ultralytics/models/rtdetr/__init__.py
++++ b/ultralytics/models/rtdetr/__init__.py
+@@ -4,4 +4,4 @@
+ from .predict import RTDETRPredictor
+ from .val import RTDETRValidator
+ 
+-__all__ = "RTDETRPredictor", "RTDETRValidator", "RTDETR"
++__all__ = "RTDETR", "RTDETRPredictor", "RTDETRValidator"
+diff --git a/ultralytics/models/sam/__init__.py b/ultralytics/models/sam/__init__.py
+index 08a7fe22005..8188c74d9eb 100644
+--- a/ultralytics/models/sam/__init__.py
++++ b/ultralytics/models/sam/__init__.py
+@@ -6,7 +6,7 @@
+ __all__ = (
+     "SAM",
+     "Predictor",
++    "SAM2DynamicInteractivePredictor",
+     "SAM2Predictor",
+     "SAM2VideoPredictor",
+-    "SAM2DynamicInteractivePredictor",
+ )  # tuple or list of exportable items
+diff --git a/ultralytics/models/sam/amg.py b/ultralytics/models/sam/amg.py
+index f5e780406e3..061e1e9efa0 100644
+--- a/ultralytics/models/sam/amg.py
++++ b/ultralytics/models/sam/amg.py
+@@ -145,7 +145,7 @@ def generate_crop_boxes(
+ 
+     def crop_len(orig_len, n_crops, overlap):
+         """Calculate the length of each crop given the original length, number of crops, and overlap."""
+-        return int(math.ceil((overlap * (n_crops - 1) + orig_len) / n_crops))
++        return math.ceil((overlap * (n_crops - 1) + orig_len) / n_crops)
+ 
+     for i_layer in range(n_layers):
+         n_crops_per_side = 2 ** (i_layer + 1)
+@@ -227,7 +227,7 @@ def remove_small_regions(mask: np.ndarray, area_thresh: float, mode: str) -> tup
+     small_regions = [i + 1 for i, s in enumerate(sizes) if s < area_thresh]
+     if not small_regions:
+         return mask, False
+-    fill_labels = [0] + small_regions
++    fill_labels = [0, *small_regions]
+     if not correct_holes:
+         # If every region is below threshold, keep largest
+         fill_labels = [i for i in range(n_labels) if i not in fill_labels] or [int(np.argmax(sizes)) + 1]
+diff --git a/ultralytics/models/sam/modules/blocks.py b/ultralytics/models/sam/modules/blocks.py
+index 2c68a34c9c5..6f4791b9f1a 100644
+--- a/ultralytics/models/sam/modules/blocks.py
++++ b/ultralytics/models/sam/modules/blocks.py
+@@ -619,7 +619,7 @@ def __init__(
+         mlp_ratio: float = 4.0,
+         drop_path: float = 0.0,
+         norm_layer: nn.Module | str = "LayerNorm",
+-        q_stride: tuple[int, int] = None,
++        q_stride: tuple[int, int] | None = None,
+         act_layer: type[nn.Module] = nn.GELU,
+         window_size: int = 0,
+     ):
+diff --git a/ultralytics/models/sam/modules/transformer.py b/ultralytics/models/sam/modules/transformer.py
+index 379970bff2d..0af76f35224 100644
+--- a/ultralytics/models/sam/modules/transformer.py
++++ b/ultralytics/models/sam/modules/transformer.py
+@@ -280,7 +280,7 @@ def __init__(
+         embedding_dim: int,
+         num_heads: int,
+         downsample_rate: int = 1,
+-        kv_in_dim: int = None,
++        kv_in_dim: int | None = None,
+     ) -> None:
+         """
+         Initialize the Attention module with specified dimensions and settings.
+diff --git a/ultralytics/models/sam/predict.py b/ultralytics/models/sam/predict.py
+index f509bf0db2c..d1467d33743 100644
+--- a/ultralytics/models/sam/predict.py
++++ b/ultralytics/models/sam/predict.py
+@@ -1850,7 +1850,7 @@ def get_im_features(self, img: torch.Tensor | np.ndarray) -> None:
+     @smart_inference_mode()
+     def update_memory(
+         self,
+-        obj_ids: list[int] = None,
++        obj_ids: list[int] | None = None,
+         points: torch.Tensor | None = None,
+         labels: torch.Tensor | None = None,
+         masks: torch.Tensor | None = None,
+diff --git a/ultralytics/models/yolo/__init__.py b/ultralytics/models/yolo/__init__.py
+index c1988798a43..082641e2a08 100644
+--- a/ultralytics/models/yolo/__init__.py
++++ b/ultralytics/models/yolo/__init__.py
+@@ -4,4 +4,4 @@
+ 
+ from .model import YOLO, YOLOE, YOLOWorld
+ 
+-__all__ = "classify", "segment", "detect", "pose", "obb", "world", "yoloe", "YOLO", "YOLOWorld", "YOLOE"
++__all__ = "YOLO", "YOLOE", "YOLOWorld", "classify", "detect", "obb", "pose", "segment", "world", "yoloe"
+diff --git a/ultralytics/models/yolo/pose/__init__.py b/ultralytics/models/yolo/pose/__init__.py
+index 396167b08f8..958b0a96ebb 100644
+--- a/ultralytics/models/yolo/pose/__init__.py
++++ b/ultralytics/models/yolo/pose/__init__.py
+@@ -4,4 +4,4 @@
+ from .train import PoseTrainer
+ from .val import PoseValidator
+ 
+-__all__ = "PoseTrainer", "PoseValidator", "PosePredictor"
++__all__ = "PosePredictor", "PoseTrainer", "PoseValidator"
+diff --git a/ultralytics/models/yolo/segment/val.py b/ultralytics/models/yolo/segment/val.py
+index aa3a2eccb49..0e22147deab 100644
+--- a/ultralytics/models/yolo/segment/val.py
++++ b/ultralytics/models/yolo/segment/val.py
+@@ -222,7 +222,7 @@ def pred_to_json(self, predn: dict[str, torch.Tensor], pbatch: dict[str, Any]) -
+             predn (dict[str, torch.Tensor]): Predictions containing bboxes, masks, confidence scores, and classes.
+             pbatch (dict[str, Any]): Batch dictionary containing 'imgsz', 'ori_shape', 'ratio_pad', and 'im_file'.
+         """
+-        from faster_coco_eval.core.mask import encode  # noqa
++        from faster_coco_eval.core.mask import encode
+ 
+         def single_encode(x):
+             """Encode predicted masks as RLE and append results to jdict."""
+diff --git a/ultralytics/models/yolo/yoloe/__init__.py b/ultralytics/models/yolo/yoloe/__init__.py
+index 258498c44a3..cc2b12c0033 100644
+--- a/ultralytics/models/yolo/yoloe/__init__.py
++++ b/ultralytics/models/yolo/yoloe/__init__.py
+@@ -6,17 +6,17 @@
+ from .val import YOLOEDetectValidator, YOLOESegValidator
+ 
+ __all__ = [
+-    "YOLOETrainer",
+-    "YOLOEPETrainer",
+-    "YOLOESegTrainer",
+     "YOLOEDetectValidator",
+-    "YOLOESegValidator",
++    "YOLOEPEFreeTrainer",
+     "YOLOEPESegTrainer",
++    "YOLOEPETrainer",
++    "YOLOESegTrainer",
+     "YOLOESegTrainerFromScratch",
+     "YOLOESegVPTrainer",
+-    "YOLOEVPTrainer",
+-    "YOLOEPEFreeTrainer",
++    "YOLOESegValidator",
++    "YOLOETrainer",
++    "YOLOETrainerFromScratch",
+     "YOLOEVPDetectPredictor",
+     "YOLOEVPSegPredictor",
+-    "YOLOETrainerFromScratch",
++    "YOLOEVPTrainer",
+ ]
+diff --git a/ultralytics/nn/__init__.py b/ultralytics/nn/__init__.py
+index fb2c034e96c..a49ce0521c2 100644
+--- a/ultralytics/nn/__init__.py
++++ b/ultralytics/nn/__init__.py
+@@ -14,14 +14,14 @@
+ )
+ 
+ __all__ = (
++    "BaseModel",
++    "ClassificationModel",
++    "DetectionModel",
++    "SegmentationModel",
++    "guess_model_scale",
++    "guess_model_task",
+     "load_checkpoint",
+     "parse_model",
+-    "yaml_model_load",
+-    "guess_model_task",
+-    "guess_model_scale",
+     "torch_safe_load",
+-    "DetectionModel",
+-    "SegmentationModel",
+-    "ClassificationModel",
+-    "BaseModel",
++    "yaml_model_load",
+ )
+diff --git a/ultralytics/nn/autobackend.py b/ultralytics/nn/autobackend.py
+index c2575e7512a..66ba97ad4ec 100644
+--- a/ultralytics/nn/autobackend.py
++++ b/ultralytics/nn/autobackend.py
+@@ -337,11 +337,11 @@ def __init__(
+                 check_requirements("numpy==1.23.5")
+ 
+             try:  # https://developer.nvidia.com/nvidia-tensorrt-download
+-                import tensorrt as trt  # noqa
++                import tensorrt as trt
+             except ImportError:
+                 if LINUX:
+                     check_requirements("tensorrt>7.0.0,!=10.1.0")
+-                import tensorrt as trt  # noqa
++                import tensorrt as trt
+             check_version(trt.__version__, ">=7.0.0", hard=True)
+             check_version(trt.__version__, "!=10.1.0", msg="https://github.com/ultralytics/ultralytics/pull/14239")
+             if device.type == "cpu":
+@@ -496,7 +496,7 @@ def wrap_frozen_graph(gd, inputs, outputs):
+                 if ARM64
+                 else "paddlepaddle>=3.0.0"
+             )
+-            import paddle.inference as pdi  # noqa
++            import paddle.inference as pdi
+ 
+             w = Path(w)
+             model_file, params_file = None, None
+@@ -652,7 +652,7 @@ def forward(
+         Returns:
+             (torch.Tensor | list[torch.Tensor]): The raw output tensor(s) from the model.
+         """
+-        b, ch, h, w = im.shape  # batch, channel, height, width
++        _b, _ch, h, w = im.shape  # batch, channel, height, width
+         if self.fp16 and im.dtype != torch.float16:
+             im = im.half()  # to FP16
+         if self.nhwc:
+@@ -919,4 +919,4 @@ def _model_type(p: str = "path/to/model.pt") -> list[bool]:
+             url = urlsplit(p)
+             triton = bool(url.netloc) and bool(url.path) and url.scheme in {"http", "grpc"}
+ 
+-        return types + [triton]
++        return [*types, triton]
+diff --git a/ultralytics/nn/modules/__init__.py b/ultralytics/nn/modules/__init__.py
+index 63c250e4749..5377a615184 100644
+--- a/ultralytics/nn/modules/__init__.py
++++ b/ultralytics/nn/modules/__init__.py
+@@ -103,80 +103,80 @@
+ )
+ 
+ __all__ = (
+-    "Conv",
+-    "Conv2",
+-    "LightConv",
+-    "RepConv",
+-    "DWConv",
+-    "DWConvTranspose2d",
+-    "ConvTranspose",
+-    "Focus",
+-    "GhostConv",
+-    "ChannelAttention",
+-    "SpatialAttention",
++    "AIFI",
++    "C1",
++    "C2",
++    "C2PSA",
++    "C3",
++    "C3TR",
+     "CBAM",
+-    "Concat",
+-    "TransformerLayer",
+-    "TransformerBlock",
+-    "MLPBlock",
+-    "LayerNorm2d",
++    "CIB",
+     "DFL",
+-    "HGBlock",
+-    "HGStem",
++    "ELAN1",
++    "MLP",
++    "OBB",
++    "PSA",
+     "SPP",
++    "SPPELAN",
+     "SPPF",
+-    "C1",
+-    "C2",
+-    "C3",
++    "A2C2f",
++    "AConv",
++    "ADown",
++    "Attention",
++    "BNContrastiveHead",
++    "Bottleneck",
++    "BottleneckCSP",
+     "C2f",
+-    "C3k2",
+-    "SCDown",
+-    "C2fPSA",
+-    "C2PSA",
+     "C2fAttn",
+-    "C3x",
+-    "C3TR",
++    "C2fCIB",
++    "C2fPSA",
+     "C3Ghost",
+-    "GhostBottleneck",
+-    "Bottleneck",
+-    "BottleneckCSP",
+-    "Proto",
+-    "Detect",
+-    "Segment",
+-    "Pose",
++    "C3k2",
++    "C3x",
++    "CBFuse",
++    "CBLinear",
++    "ChannelAttention",
+     "Classify",
+-    "TransformerEncoderLayer",
+-    "RepC3",
+-    "RTDETRDecoder",
+-    "AIFI",
++    "Concat",
++    "ContrastiveHead",
++    "Conv",
++    "Conv2",
++    "ConvTranspose",
++    "DWConv",
++    "DWConvTranspose2d",
+     "DeformableTransformerDecoder",
+     "DeformableTransformerDecoderLayer",
++    "Detect",
++    "Focus",
++    "GhostBottleneck",
++    "GhostConv",
++    "HGBlock",
++    "HGStem",
++    "ImagePoolingAttn",
++    "Index",
++    "LRPCHead",
++    "LayerNorm2d",
++    "LightConv",
++    "MLPBlock",
+     "MSDeformAttn",
+-    "MLP",
++    "MaxSigmoidAttnBlock",
++    "Pose",
++    "Proto",
++    "RTDETRDecoder",
++    "RepC3",
++    "RepConv",
++    "RepNCSPELAN4",
++    "RepVGGDW",
+     "ResNetLayer",
+-    "OBB",
++    "SCDown",
++    "Segment",
++    "SpatialAttention",
++    "TorchVision",
++    "TransformerBlock",
++    "TransformerEncoderLayer",
++    "TransformerLayer",
+     "WorldDetect",
+     "YOLOEDetect",
+     "YOLOESegment",
+     "v10Detect",
+-    "LRPCHead",
+-    "ImagePoolingAttn",
+-    "MaxSigmoidAttnBlock",
+-    "ContrastiveHead",
+-    "BNContrastiveHead",
+-    "RepNCSPELAN4",
+-    "ADown",
+-    "SPPELAN",
+-    "CBFuse",
+-    "CBLinear",
+-    "AConv",
+-    "ELAN1",
+-    "RepVGGDW",
+-    "CIB",
+-    "C2fCIB",
+-    "Attention",
+-    "PSA",
+-    "TorchVision",
+-    "Index",
+-    "A2C2f",
+ )
+diff --git a/ultralytics/nn/modules/block.py b/ultralytics/nn/modules/block.py
+index cc79e4023de..84f8481e24c 100644
+--- a/ultralytics/nn/modules/block.py
++++ b/ultralytics/nn/modules/block.py
+@@ -13,43 +13,43 @@
+ from .transformer import TransformerBlock
+ 
+ __all__ = (
+-    "DFL",
+-    "HGBlock",
+-    "HGStem",
+-    "SPP",
+-    "SPPF",
+     "C1",
+     "C2",
++    "C2PSA",
+     "C3",
++    "C3TR",
++    "CIB",
++    "DFL",
++    "ELAN1",
++    "PSA",
++    "SPP",
++    "SPPELAN",
++    "SPPF",
++    "AConv",
++    "ADown",
++    "Attention",
++    "BNContrastiveHead",
++    "Bottleneck",
++    "BottleneckCSP",
+     "C2f",
+     "C2fAttn",
+-    "ImagePoolingAttn",
+-    "ContrastiveHead",
+-    "BNContrastiveHead",
+-    "C3x",
+-    "C3TR",
++    "C2fCIB",
++    "C2fPSA",
+     "C3Ghost",
++    "C3k2",
++    "C3x",
++    "CBFuse",
++    "CBLinear",
++    "ContrastiveHead",
+     "GhostBottleneck",
+-    "Bottleneck",
+-    "BottleneckCSP",
++    "HGBlock",
++    "HGStem",
++    "ImagePoolingAttn",
+     "Proto",
+     "RepC3",
+-    "ResNetLayer",
+     "RepNCSPELAN4",
+-    "ELAN1",
+-    "ADown",
+-    "AConv",
+-    "SPPELAN",
+-    "CBFuse",
+-    "CBLinear",
+-    "C3k2",
+-    "C2fPSA",
+-    "C2PSA",
+     "RepVGGDW",
+-    "CIB",
+-    "C2fCIB",
+-    "Attention",
+-    "PSA",
++    "ResNetLayer",
+     "SCDown",
+     "TorchVision",
+ )
+diff --git a/ultralytics/nn/modules/conv.py b/ultralytics/nn/modules/conv.py
+index 5c6ea003881..81f950f9b98 100644
+--- a/ultralytics/nn/modules/conv.py
++++ b/ultralytics/nn/modules/conv.py
+@@ -10,20 +10,20 @@
+ import torch.nn as nn
+ 
+ __all__ = (
++    "CBAM",
++    "ChannelAttention",
++    "Concat",
+     "Conv",
+     "Conv2",
+-    "LightConv",
++    "ConvTranspose",
+     "DWConv",
+     "DWConvTranspose2d",
+-    "ConvTranspose",
+     "Focus",
+     "GhostConv",
+-    "ChannelAttention",
+-    "SpatialAttention",
+-    "CBAM",
+-    "Concat",
+-    "RepConv",
+     "Index",
++    "LightConv",
++    "RepConv",
++    "SpatialAttention",
+ )
+ 
+ 
+diff --git a/ultralytics/nn/modules/head.py b/ultralytics/nn/modules/head.py
+index a91ea935c24..5d3cd43e19f 100644
+--- a/ultralytics/nn/modules/head.py
++++ b/ultralytics/nn/modules/head.py
+@@ -20,7 +20,7 @@
+ from .transformer import MLP, DeformableTransformerDecoder, DeformableTransformerDecoderLayer
+ from .utils import bias_init_with_prob, linear_init
+ 
+-__all__ = "Detect", "Segment", "Pose", "Classify", "OBB", "RTDETRDecoder", "v10Detect", "YOLOEDetect", "YOLOESegment"
++__all__ = "OBB", "Classify", "Detect", "Pose", "RTDETRDecoder", "Segment", "YOLOEDetect", "YOLOESegment", "v10Detect"
+ 
+ 
+ class Detect(nn.Module):
+diff --git a/ultralytics/nn/modules/transformer.py b/ultralytics/nn/modules/transformer.py
+index c9e668878de..d6ac9714c04 100644
+--- a/ultralytics/nn/modules/transformer.py
++++ b/ultralytics/nn/modules/transformer.py
+@@ -16,16 +16,16 @@
+ from .utils import _get_clones, inverse_sigmoid, multi_scale_deformable_attn_pytorch
+ 
+ __all__ = (
+-    "TransformerEncoderLayer",
+-    "TransformerLayer",
+-    "TransformerBlock",
+-    "MLPBlock",
+-    "LayerNorm2d",
+     "AIFI",
++    "MLP",
+     "DeformableTransformerDecoder",
+     "DeformableTransformerDecoderLayer",
++    "LayerNorm2d",
++    "MLPBlock",
+     "MSDeformAttn",
+-    "MLP",
++    "TransformerBlock",
++    "TransformerEncoderLayer",
++    "TransformerLayer",
+ )
+ 
+ 
+@@ -392,7 +392,7 @@ def __init__(
+         super().__init__()
+         self.num_layers = num_layers
+         h = [hidden_dim] * (num_layers - 1)
+-        self.layers = nn.ModuleList(nn.Linear(n, k) for n, k in zip([input_dim] + h, h + [output_dim]))
++        self.layers = nn.ModuleList(nn.Linear(n, k) for n, k in zip([input_dim, *h], [*h, output_dim]))
+         self.sigmoid = sigmoid
+         self.act = act()
+ 
+diff --git a/ultralytics/nn/modules/utils.py b/ultralytics/nn/modules/utils.py
+index af9a674b7f5..9cc42e1aba6 100644
+--- a/ultralytics/nn/modules/utils.py
++++ b/ultralytics/nn/modules/utils.py
+@@ -9,7 +9,7 @@
+ import torch.nn.functional as F
+ from torch.nn.init import uniform_
+ 
+-__all__ = "multi_scale_deformable_attn_pytorch", "inverse_sigmoid"
++__all__ = "inverse_sigmoid", "multi_scale_deformable_attn_pytorch"
+ 
+ 
+ def _get_clones(module, n):
+diff --git a/ultralytics/nn/tasks.py b/ultralytics/nn/tasks.py
+index e6f5ad7ebe8..29e33812cb6 100644
+--- a/ultralytics/nn/tasks.py
++++ b/ultralytics/nn/tasks.py
+@@ -1561,7 +1561,7 @@ def parse_model(d, ch, verbose=True):
+     scale = d.get("scale")
+     if scales:
+         if not scale:
+-            scale = tuple(scales.keys())[0]
++            scale = next(iter(scales.keys()))
+             LOGGER.warning(f"no model scale passed. Assuming scale='{scale}'.")
+         depth, width, max_channels = scales[scale]
+ 
+@@ -1708,7 +1708,7 @@ def parse_model(d, ch, verbose=True):
+         m_.np = sum(x.numel() for x in m_.parameters())  # number params
+         m_.i, m_.f, m_.type = i, f, t  # attach index, 'from' index, type
+         if verbose:
+-            LOGGER.info(f"{i:>3}{str(f):>20}{n_:>3}{m_.np:10.0f}  {t:<45}{str(args):<30}")  # print
++            LOGGER.info(f"{i:>3}{f!s:>20}{n_:>3}{m_.np:10.0f}  {t:<45}{args!s:<30}")  # print
+         save.extend(x % i for x in ([f] if isinstance(f, int) else f) if x != -1)  # append to savelist
+         layers.append(m_)
+         if i == 0:
+@@ -1752,7 +1752,7 @@ def guess_model_scale(model_path):
+         (str): The size character of the model's scale (n, s, m, l, or x).
+     """
+     try:
+-        return re.search(r"yolo(e-)?[v]?\d+([nslmx])", Path(model_path).stem).group(2)  # noqa
++        return re.search(r"yolo(e-)?[v]?\d+([nslmx])", Path(model_path).stem).group(2)
+     except AttributeError:
+         return ""
+ 
+diff --git a/ultralytics/solutions/__init__.py b/ultralytics/solutions/__init__.py
+index 756e0aae214..a072a3f586e 100644
+--- a/ultralytics/solutions/__init__.py
++++ b/ultralytics/solutions/__init__.py
+@@ -19,23 +19,23 @@
+ from .vision_eye import VisionEye
+ 
+ __all__ = (
+-    "ObjectCounter",
+-    "ObjectCropper",
+-    "ObjectBlurrer",
+     "AIGym",
+-    "RegionCounter",
+-    "SecurityAlarm",
++    "Analytics",
++    "DistanceCalculation",
+     "Heatmap",
++    "Inference",
+     "InstanceSegmentation",
+-    "VisionEye",
+-    "SpeedEstimator",
+-    "DistanceCalculation",
+-    "QueueManager",
++    "ObjectBlurrer",
++    "ObjectCounter",
++    "ObjectCropper",
+     "ParkingManagement",
+     "ParkingPtsSelection",
+-    "Analytics",
+-    "Inference",
+-    "TrackZone",
++    "QueueManager",
++    "RegionCounter",
+     "SearchApp",
++    "SecurityAlarm",
++    "SpeedEstimator",
++    "TrackZone",
++    "VisionEye",
+     "VisualAISearch",
+ )
+diff --git a/ultralytics/solutions/object_counter.py b/ultralytics/solutions/object_counter.py
+index 950595117c7..6ba554539bb 100644
+--- a/ultralytics/solutions/object_counter.py
++++ b/ultralytics/solutions/object_counter.py
+@@ -106,11 +106,8 @@ def count_objects(
+                 region_width = max(p[0] for p in self.region) - min(p[0] for p in self.region)
+                 region_height = max(p[1] for p in self.region) - min(p[1] for p in self.region)
+ 
+-                if (
+-                    region_width < region_height
+-                    and current_centroid[0] > prev_position[0]
+-                    or region_width >= region_height
+-                    and current_centroid[1] > prev_position[1]
++                if (region_width < region_height and current_centroid[0] > prev_position[0]) or (
++                    region_width >= region_height and current_centroid[1] > prev_position[1]
+                 ):  # Moving right or downward
+                     self.in_count += 1
+                     self.classwise_count[self.names[cls]]["IN"] += 1
+@@ -135,7 +132,7 @@ def display_counts(self, plot_im) -> None:
+             str.capitalize(key): f"{'IN ' + str(value['IN']) if self.show_in else ''} "
+             f"{'OUT ' + str(value['OUT']) if self.show_out else ''}".strip()
+             for key, value in self.classwise_count.items()
+-            if value["IN"] != 0 or value["OUT"] != 0 and (self.show_in or self.show_out)
++            if value["IN"] != 0 or (value["OUT"] != 0 and (self.show_in or self.show_out))
+         }
+         if labels_dict:
+             self.annotator.display_analytics(plot_im, labels_dict, (104, 31, 17), (255, 255, 255), self.margin)
+diff --git a/ultralytics/solutions/queue_management.py b/ultralytics/solutions/queue_management.py
+index 4cdbfa8abe4..09f2ad06fc5 100644
+--- a/ultralytics/solutions/queue_management.py
++++ b/ultralytics/solutions/queue_management.py
+@@ -83,7 +83,7 @@ def process(self, im0) -> SolutionResults:
+ 
+         # Display queue counts
+         annotator.queue_counts_display(
+-            f"Queue Counts : {str(self.counts)}",
++            f"Queue Counts : {self.counts}",
+             points=self.region,
+             region_color=self.rect_color,
+             txt_color=(104, 31, 17),
+diff --git a/ultralytics/solutions/similarity_search.py b/ultralytics/solutions/similarity_search.py
+index add8ff276ce..09a25d65a0f 100644
+--- a/ultralytics/solutions/similarity_search.py
++++ b/ultralytics/solutions/similarity_search.py
+@@ -189,7 +189,7 @@ class SearchApp:
+         >>> app.run(debug=True)
+     """
+ 
+-    def __init__(self, data: str = "images", device: str = None) -> None:
++    def __init__(self, data: str = "images", device: str | None = None) -> None:
+         """
+         Initialize the SearchApp with VisualAISearch backend.
+ 
+diff --git a/ultralytics/trackers/__init__.py b/ultralytics/trackers/__init__.py
+index 2919511ba50..17d339c5f24 100644
+--- a/ultralytics/trackers/__init__.py
++++ b/ultralytics/trackers/__init__.py
+@@ -4,4 +4,4 @@
+ from .byte_tracker import BYTETracker
+ from .track import register_tracker
+ 
+-__all__ = "register_tracker", "BOTSORT", "BYTETracker"  # allow simpler import
++__all__ = "BOTSORT", "BYTETracker", "register_tracker"  # allow simpler import
+diff --git a/ultralytics/trackers/byte_tracker.py b/ultralytics/trackers/byte_tracker.py
+index cdc7dcb7c13..f99b66afd36 100644
+--- a/ultralytics/trackers/byte_tracker.py
++++ b/ultralytics/trackers/byte_tracker.py
+@@ -230,7 +230,7 @@ def xywha(self) -> np.ndarray:
+     def result(self) -> list[float]:
+         """Get the current tracking results in the appropriate bounding box format."""
+         coords = self.xyxy if self.angle is None else self.xywha
+-        return coords.tolist() + [self.track_id, self.score, self.cls, self.idx]
++        return [*coords.tolist(), self.track_id, self.score, self.cls, self.idx]
+ 
+     def __repr__(self) -> str:
+         """Return a string representation of the STrack object including start frame, end frame, and track ID."""
+@@ -356,7 +356,7 @@ def update(self, results, img: np.ndarray | None = None, feats: np.ndarray | Non
+         r_tracked_stracks = [strack_pool[i] for i in u_track if strack_pool[i].state == TrackState.Tracked]
+         # TODO
+         dists = matching.iou_distance(r_tracked_stracks, detections_second)
+-        matches, u_track, u_detection_second = matching.linear_assignment(dists, thresh=0.5)
++        matches, u_track, _u_detection_second = matching.linear_assignment(dists, thresh=0.5)
+         for itracked, idet in matches:
+             track = r_tracked_stracks[itracked]
+             det = detections_second[idet]
+diff --git a/ultralytics/trackers/utils/matching.py b/ultralytics/trackers/utils/matching.py
+index e85a78c3674..579b63dc18e 100644
+--- a/ultralytics/trackers/utils/matching.py
++++ b/ultralytics/trackers/utils/matching.py
+@@ -78,7 +78,7 @@ def iou_distance(atracks: list, btracks: list) -> np.ndarray:
+         >>> btracks = [np.array([5, 5, 15, 15]), np.array([25, 25, 35, 35])]
+         >>> cost_matrix = iou_distance(atracks, btracks)
+     """
+-    if atracks and isinstance(atracks[0], np.ndarray) or btracks and isinstance(btracks[0], np.ndarray):
++    if (atracks and isinstance(atracks[0], np.ndarray)) or (btracks and isinstance(btracks[0], np.ndarray)):
+         atlbrs = atracks
+         btlbrs = btracks
+     else:
+diff --git a/ultralytics/utils/__init__.py b/ultralytics/utils/__init__.py
+index f97d5b9a50f..a6ff89c6de6 100644
+--- a/ultralytics/utils/__init__.py
++++ b/ultralytics/utils/__init__.py
+@@ -260,7 +260,7 @@ def __str__(self):
+                     # Display only the module and class name for subclasses
+                     s = f"{a}: {v.__module__}.{v.__class__.__name__} object"
+                 else:
+-                    s = f"{a}: {repr(v)}"
++                    s = f"{a}: {v!r}"
+                 attr.append(s)
+         return f"{self.__module__}.{self.__class__.__name__} object with attributes:\n\n" + "\n".join(attr)
+ 
+@@ -1137,7 +1137,7 @@ def set_sentry():
+         return
+     # If sentry_sdk package is not installed then return and do not use Sentry
+     try:
+-        import sentry_sdk  # noqa
++        import sentry_sdk
+     except ImportError:
+         return
+ 
+diff --git a/ultralytics/utils/benchmarks.py b/ultralytics/utils/benchmarks.py
+index 77e8c5e7dd2..d433b81557b 100644
+--- a/ultralytics/utils/benchmarks.py
++++ b/ultralytics/utils/benchmarks.py
+@@ -286,7 +286,7 @@ def parse_dataset(self, ds_link_txt: str = "datasets_links.txt"):
+         with open(ds_link_txt, encoding="utf-8") as file:
+             for line in file:
+                 try:
+-                    _, url, workspace, project, version = re.split("/+", line.strip())
++                    _, _url, workspace, project, version = re.split("/+", line.strip())
+                     self.ds_names.append(project)
+                     proj_version = f"{project}-{version}"
+                     if not Path(proj_version).exists():
+@@ -357,7 +357,7 @@ def evaluate(self, yaml_path: str, val_log_file: str, eval_log_file: str, list_i
+                     map_val = lst["map50"]
+         else:
+             LOGGER.info("Single dict found")
+-            map_val = [res["map50"] for res in eval_lines][0]
++            map_val = next(res["map50"] for res in eval_lines)
+ 
+         with open(eval_log_file, "a", encoding="utf-8") as f:
+             f.write(f"{self.ds_names[list_ind]}: {map_val}\n")
+@@ -681,7 +681,7 @@ def generate_table_row(
+         Returns:
+             (str): Formatted table row string with model metrics.
+         """
+-        layers, params, gradients, flops = model_info
++        _layers, params, _gradients, flops = model_info
+         return (
+             f"| {model_name:18s} | {self.imgsz} | - | {t_onnx[0]:.1f}±{t_onnx[1]:.1f} ms | {t_engine[0]:.1f}±"
+             f"{t_engine[1]:.1f} ms | {params / 1e6:.1f} | {flops:.1f} |"
+@@ -706,7 +706,7 @@ def generate_results_dict(
+         Returns:
+             (dict): Dictionary containing profiling results.
+         """
+-        layers, params, gradients, flops = model_info
++        _layers, params, _gradients, flops = model_info
+         return {
+             "model/name": model_name,
+             "model/parameters": params,
+diff --git a/ultralytics/utils/callbacks/comet.py b/ultralytics/utils/callbacks/comet.py
+index f09411323ad..34d4f9e8691 100644
+--- a/ultralytics/utils/callbacks/comet.py
++++ b/ultralytics/utils/callbacks/comet.py
+@@ -261,7 +261,7 @@ def _format_prediction_annotations(image_path, metadata, class_label_map=None, c
+         class_label_map = {class_map[k]: v for k, v in class_label_map.items()}
+     try:
+         # import pycotools utilities to decompress annotations for various tasks, e.g. segmentation
+-        from faster_coco_eval.core.mask import decode  # noqa
++        from faster_coco_eval.core.mask import decode
+     except ImportError:
+         decode = None
+ 
+@@ -350,7 +350,7 @@ def _create_prediction_metadata_map(model_predictions) -> dict:
+ def _log_confusion_matrix(experiment, trainer, curr_step, curr_epoch) -> None:
+     """Log the confusion matrix to Comet experiment."""
+     conf_mat = trainer.validator.confusion_matrix.matrix
+-    names = list(trainer.data["names"].values()) + ["background"]
++    names = [*list(trainer.data["names"].values()), "background"]
+     experiment.log_confusion_matrix(
+         matrix=conf_mat, labels=names, max_categories=len(names), epoch=curr_epoch, step=curr_step
+     )
+diff --git a/ultralytics/utils/checks.py b/ultralytics/utils/checks.py
+index c761f36385c..36b1ea9ae7f 100644
+--- a/ultralytics/utils/checks.py
++++ b/ultralytics/utils/checks.py
+@@ -672,7 +672,7 @@ def check_yolo(verbose=True, device=""):
+         # System info
+         gib = 1 << 30  # bytes per GiB
+         ram = psutil.virtual_memory().total
+-        total, used, free = shutil.disk_usage("/")
++        total, _used, free = shutil.disk_usage("/")
+         s = f"({os.cpu_count()} CPUs, {ram / gib:.1f} GB RAM, {(total - free) / gib:.1f}/{total / gib:.1f} GB disk)"
+         try:
+             from IPython import display
+@@ -705,7 +705,7 @@ def collect_system_info():
+     gib = 1 << 30  # bytes per GiB
+     cuda = torch.cuda.is_available()
+     check_yolo()
+-    total, used, free = shutil.disk_usage("/")
++    total, _used, free = shutil.disk_usage("/")
+ 
+     info_dict = {
+         "OS": platform.platform(),
+diff --git a/ultralytics/utils/downloads.py b/ultralytics/utils/downloads.py
+index 998004bcc36..e5a7f154846 100644
+--- a/ultralytics/utils/downloads.py
++++ b/ultralytics/utils/downloads.py
+@@ -183,7 +183,7 @@ def unzip_file(
+         if unzip_as_dir:
+             # Zip has 1 top-level directory
+             extract_path = path  # i.e. ../datasets
+-            path = Path(path) / list(top_level_dirs)[0]  # i.e. extract coco8/ dir to ../datasets/
++            path = Path(path) / next(iter(top_level_dirs))  # i.e. extract coco8/ dir to ../datasets/
+         else:
+             # Zip has multiple files at top level
+             path = extract_path = Path(path) / Path(file).stem  # i.e. extract multiple files to ../datasets/coco8/
+@@ -222,7 +222,7 @@ def check_disk_space(
+     Returns:
+         (bool): True if there is sufficient disk space, False otherwise.
+     """
+-    total, used, free = shutil.disk_usage(path)  # bytes
++    _total, _used, free = shutil.disk_usage(path)  # bytes
+     if file_bytes * sf < free:
+         return True  # sufficient space
+ 
+diff --git a/ultralytics/utils/export/__init__.py b/ultralytics/utils/export/__init__.py
+index 8909dbb9022..d29bcf4df60 100644
+--- a/ultralytics/utils/export/__init__.py
++++ b/ultralytics/utils/export/__init__.py
+@@ -92,7 +92,7 @@ def onnx2engine(
+         INT8 calibration requires a dataset and generates a calibration cache.
+         Metadata is serialized and written to the engine file if provided.
+     """
+-    import tensorrt as trt  # noqa
++    import tensorrt as trt
+ 
+     engine_file = engine_file or Path(onnx_file).with_suffix(".engine")
+ 
+diff --git a/ultralytics/utils/files.py b/ultralytics/utils/files.py
+index e7bce393cfa..6cb6cd7a6a3 100644
+--- a/ultralytics/utils/files.py
++++ b/ultralytics/utils/files.py
+@@ -49,7 +49,7 @@ def __enter__(self):
+         """Change the current working directory to the specified directory upon entering the context."""
+         os.chdir(self.dir)
+ 
+-    def __exit__(self, exc_type, exc_val, exc_tb):  # noqa
++    def __exit__(self, exc_type, exc_val, exc_tb):
+         """Restore the original working directory when exiting the context."""
+         os.chdir(self.cwd)
+ 
+diff --git a/ultralytics/utils/git.py b/ultralytics/utils/git.py
+index 9cfc951b4db..e24080eae9b 100644
+--- a/ultralytics/utils/git.py
++++ b/ultralytics/utils/git.py
+@@ -51,7 +51,7 @@ def __init__(self, path: Path = Path(__file__).resolve()):
+     @staticmethod
+     def _find_root(p: Path) -> Path | None:
+         """Return repo root or None."""
+-        return next((d for d in [p] + list(p.parents) if (d / ".git").exists()), None)
++        return next((d for d in [p, *list(p.parents)] if (d / ".git").exists()), None)
+ 
+     @staticmethod
+     def _gitdir(root: Path) -> Path | None:
+diff --git a/ultralytics/utils/logger.py b/ultralytics/utils/logger.py
+index 6494ec50f98..e1d9767afd2 100644
+--- a/ultralytics/utils/logger.py
++++ b/ultralytics/utils/logger.py
+@@ -200,7 +200,7 @@ def _write_log(self, text):
+     class _ConsoleCapture:
+         """Lightweight stdout/stderr capture."""
+ 
+-        __slots__ = ("original", "callback")
++        __slots__ = ("callback", "original")
+ 
+         def __init__(self, original, callback):
+             self.original = original
+diff --git a/ultralytics/utils/metrics.py b/ultralytics/utils/metrics.py
+index dd1feb393a3..7ca8f8af2ba 100644
+--- a/ultralytics/utils/metrics.py
++++ b/ultralytics/utils/metrics.py
+@@ -535,7 +535,7 @@ def plot(self, normalize: bool = True, save_dir: str = "", on_plot=None):
+             array = array[keep_idx, :][:, keep_idx]  # slice matrix rows and cols
+             n = (self.nc + k - 1) // k  # number of retained classes
+         nc = nn = n if self.task == "classify" else n + 1  # adjust for background if needed
+-        ticklabels = (names + ["background"]) if (0 < nn < 99) and (nn == nc) else "auto"
++        ticklabels = ([*names, "background"]) if (0 < nn < 99) and (nn == nc) else "auto"
+         xy_ticks = np.arange(len(ticklabels))
+         tick_fontsize = max(6, 15 - 0.1 * nc)  # Minimum size is 6
+         label_fontsize = max(6, 12 - 0.1 * nc)
+@@ -608,7 +608,7 @@ def summary(self, normalize: bool = False, decimals: int = 5) -> list[dict[str,
+         """
+         import re
+ 
+-        names = list(self.names.values()) if self.task == "classify" else list(self.names.values()) + ["background"]
++        names = list(self.names.values()) if self.task == "classify" else [*list(self.names.values()), "background"]
+         clean_names, seen = [], set()
+         for name in names:
+             clean_name = re.sub(r"[^a-zA-Z0-9_]", "_", name)
+@@ -1152,8 +1152,8 @@ def ap_class_index(self) -> list:
+     @property
+     def results_dict(self) -> dict[str, float]:
+         """Return dictionary of computed performance metrics and statistics."""
+-        keys = self.keys + ["fitness"]
+-        values = ((float(x) if hasattr(x, "item") else x) for x in (self.mean_results() + [self.fitness]))
++        keys = [*self.keys, "fitness"]
++        values = ((float(x) if hasattr(x, "item") else x) for x in ([*self.mean_results(), self.fitness]))
+         return dict(zip(keys, values))
+ 
+     @property
+@@ -1270,7 +1270,8 @@ def process(self, save_dir: Path = Path("."), plot: bool = False, on_plot=None)
+     @property
+     def keys(self) -> list[str]:
+         """Return a list of keys for accessing metrics."""
+-        return DetMetrics.keys.fget(self) + [
++        return [
++            *DetMetrics.keys.fget(self),
+             "metrics/precision(M)",
+             "metrics/recall(M)",
+             "metrics/mAP50(M)",
+@@ -1298,7 +1299,8 @@ def fitness(self) -> float:
+     @property
+     def curves(self) -> list[str]:
+         """Return a list of curves for accessing specific metrics curves."""
+-        return DetMetrics.curves.fget(self) + [
++        return [
++            *DetMetrics.curves.fget(self),
+             "Precision-Recall(M)",
+             "F1-Confidence(M)",
+             "Precision-Confidence(M)",
+@@ -1407,7 +1409,8 @@ def process(self, save_dir: Path = Path("."), plot: bool = False, on_plot=None)
+     @property
+     def keys(self) -> list[str]:
+         """Return a list of evaluation metric keys."""
+-        return DetMetrics.keys.fget(self) + [
++        return [
++            *DetMetrics.keys.fget(self),
+             "metrics/precision(P)",
+             "metrics/recall(P)",
+             "metrics/mAP50(P)",
+@@ -1435,7 +1438,8 @@ def fitness(self) -> float:
+     @property
+     def curves(self) -> list[str]:
+         """Return a list of curves for accessing specific metrics curves."""
+-        return DetMetrics.curves.fget(self) + [
++        return [
++            *DetMetrics.curves.fget(self),
+             "Precision-Recall(B)",
+             "F1-Confidence(B)",
+             "Precision-Confidence(B)",
+@@ -1527,7 +1531,7 @@ def fitness(self) -> float:
+     @property
+     def results_dict(self) -> dict[str, float]:
+         """Return a dictionary with model's performance metrics and fitness score."""
+-        return dict(zip(self.keys + ["fitness"], [self.top1, self.top5, self.fitness]))
++        return dict(zip([*self.keys, "fitness"], [self.top1, self.top5, self.fitness]))
+ 
+     @property
+     def keys(self) -> list[str]:
+diff --git a/ultralytics/utils/ops.py b/ultralytics/utils/ops.py
+index 51cb0ae4160..f511e1ad4f9 100644
+--- a/ultralytics/utils/ops.py
++++ b/ultralytics/utils/ops.py
+@@ -56,7 +56,7 @@ def __enter__(self):
+         self.start = self.time()
+         return self
+ 
+-    def __exit__(self, type, value, traceback):  # noqa
++    def __exit__(self, type, value, traceback):
+         """Stop timing."""
+         self.dt = self.time() - self.start  # delta-time
+         self.t += self.dt  # accumulate dt
+@@ -236,10 +236,10 @@ def scale_image(masks, im0_shape, ratio_pad=None):
+         pad = ratio_pad[1]
+ 
+     pad_w, pad_h = pad
+-    top = int(round(pad_h - 0.1))
+-    left = int(round(pad_w - 0.1))
+-    bottom = im1_h - int(round(pad_h + 0.1))
+-    right = im1_w - int(round(pad_w + 0.1))
++    top = round(pad_h - 0.1)
++    left = round(pad_w - 0.1)
++    bottom = im1_h - round(pad_h + 0.1)
++    right = im1_w - round(pad_w + 0.1)
+ 
+     if len(masks.shape) < 2:
+         raise ValueError(f'"len of masks shape" should be 2 or 3, but got {len(masks.shape)}')
+@@ -599,9 +599,9 @@ def scale_masks(masks, shape, padding: bool = True):
+     if padding:
+         pad_w /= 2
+         pad_h /= 2
+-    top, left = (int(round(pad_h - 0.1)), int(round(pad_w - 0.1))) if padding else (0, 0)
+-    bottom = mh - int(round(pad_h + 0.1))
+-    right = mw - int(round(pad_w + 0.1))
++    top, left = (round(pad_h - 0.1), round(pad_w - 0.1)) if padding else (0, 0)
++    bottom = mh - round(pad_h + 0.1)
++    right = mw - round(pad_w + 0.1)
+     return F.interpolate(masks[..., top:bottom, left:right], shape, mode="bilinear")  # NCHW masks
+ 
+ 
+diff --git a/ultralytics/utils/plotting.py b/ultralytics/utils/plotting.py
+index f382a06fa70..37561b7f583 100644
+--- a/ultralytics/utils/plotting.py
++++ b/ultralytics/utils/plotting.py
+@@ -4,8 +4,9 @@
+ 
+ import math
+ import warnings
++from collections.abc import Callable
+ from pathlib import Path
+-from typing import Any, Callable
++from typing import Any
+ 
+ import cv2
+ import numpy as np
+diff --git a/ultralytics/utils/torch_utils.py b/ultralytics/utils/torch_utils.py
+index 357d0148153..1ef7ed2b30b 100644
+--- a/ultralytics/utils/torch_utils.py
++++ b/ultralytics/utils/torch_utils.py
+@@ -334,10 +334,10 @@ def model_info(model, detailed=False, verbose=True, imgsz=640):
+             if len(m._parameters):
+                 for pn, p in m.named_parameters():
+                     LOGGER.info(
+-                        f"{i:>5g}{f'{mn}.{pn}':>40}{mt:>20}{p.requires_grad!r:>10}{p.numel():>12g}{str(list(p.shape)):>20}{p.mean():>10.3g}{p.std():>10.3g}{str(p.dtype).replace('torch.', ''):>15}"
++                        f"{i:>5g}{f'{mn}.{pn}':>40}{mt:>20}{p.requires_grad!r:>10}{p.numel():>12g}{list(p.shape)!s:>20}{p.mean():>10.3g}{p.std():>10.3g}{str(p.dtype).replace('torch.', ''):>15}"
+                     )
+             else:  # layers with no learnable params
+-                LOGGER.info(f"{i:>5g}{mn:>40}{mt:>20}{False!r:>10}{0:>12g}{str([]):>20}{'-':>10}{'-':>10}{'-':>15}")
++                LOGGER.info(f"{i:>5g}{mn:>40}{mt:>20}{False!r:>10}{0:>12g}{[]!s:>20}{'-':>10}{'-':>10}{'-':>15}")
+ 
+     flops = get_flops(model, imgsz)  # imgsz may be int or list, i.e. imgsz=640 or imgsz=[640, 320]
+     fused = " (fused)" if getattr(model, "is_fused", lambda: False)() else ""
+@@ -686,7 +686,7 @@ def update_attr(self, model, include=(), exclude=("process_group", "reducer")):
+             copy_attr(self.ema, model, include, exclude)
+ 
+ 
+-def strip_optimizer(f: str | Path = "best.pt", s: str = "", updates: dict[str, Any] = None) -> dict[str, Any]:
++def strip_optimizer(f: str | Path = "best.pt", s: str = "", updates: dict[str, Any] | None = None) -> dict[str, Any]:
+     """
+     Strip optimizer from 'f' to finalize training, optionally save as 's'.
+ 
+@@ -866,7 +866,7 @@ def profile_ops(input, ops, n=10, device=None, max_num_obj=0):
+                         mem += cuda_info["memory"] / 1e9  # (GB)
+                 s_in, s_out = (tuple(x.shape) if isinstance(x, torch.Tensor) else "list" for x in (x, y))  # shapes
+                 p = sum(x.numel() for x in m.parameters()) if isinstance(m, nn.Module) else 0  # parameters
+-                LOGGER.info(f"{p:12}{flops:12.4g}{mem:>14.3f}{tf:14.4g}{tb:14.4g}{str(s_in):>24s}{str(s_out):>24s}")
++                LOGGER.info(f"{p:12}{flops:12.4g}{mem:>14.3f}{tf:14.4g}{tb:14.4g}{s_in!s:>24s}{s_out!s:>24s}")
+                 results.append([p, flops, mem, tf, tb, s_in, s_out])
+             except Exception as e:
+                 LOGGER.info(e)
+diff --git a/ultralytics/utils/triton.py b/ultralytics/utils/triton.py
+index 6c122f3cd6d..d597d6814e4 100644
+--- a/ultralytics/utils/triton.py
++++ b/ultralytics/utils/triton.py
+@@ -64,12 +64,12 @@ def __init__(self, url: str, endpoint: str = "", scheme: str = ""):
+ 
+         # Choose the Triton client based on the communication scheme
+         if scheme == "http":
+-            import tritonclient.http as client  # noqa
++            import tritonclient.http as client
+ 
+             self.triton_client = client.InferenceServerClient(url=self.url, verbose=False, ssl=False)
+             config = self.triton_client.get_model_config(endpoint)
+         else:
+-            import tritonclient.grpc as client  # noqa
++            import tritonclient.grpc as client
+ 
+             self.triton_client = client.InferenceServerClient(url=self.url, verbose=False, ssl=False)
+             config = self.triton_client.get_model_config(endpoint, as_json=True)["config"]
+diff --git a/ultralytics/utils/tuner.py b/ultralytics/utils/tuner.py
+index 6b025b593f9..1424c8cf073 100644
+--- a/ultralytics/utils/tuner.py
++++ b/ultralytics/utils/tuner.py
+@@ -1,14 +1,16 @@
+ # Ultralytics 🚀 AGPL-3.0 License - https://ultralytics.com/license
+ 
++from __future__ import annotations
++
+ from ultralytics.cfg import TASK2DATA, TASK2METRIC, get_cfg, get_save_dir
+ from ultralytics.utils import DEFAULT_CFG, DEFAULT_CFG_DICT, LOGGER, NUM_THREADS, checks, colorstr
+ 
+ 
+ def run_ray_tune(
+     model,
+-    space: dict = None,
++    space: dict | None = None,
+     grace_period: int = 10,
+-    gpu_per_trial: int = None,
++    gpu_per_trial: int | None = None,
+     max_samples: int = 10,
+     **train_args,
+ ):

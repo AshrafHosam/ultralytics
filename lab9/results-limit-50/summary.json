@@ -1,0 +1,12 @@
+{
+  "retrieved_prs": 50,
+  "incomplete_file_lists_excluded": 0,
+  "complete_prs": 50,
+  "no_production_change": 23,
+  "eligible_production_changing": 27,
+  "cochange_candidates": 1,
+  "production_only": 26,
+  "candidate_share": 0.037,
+  "candidate_prs": [23045],
+  "selected_for_inspection": [23045]
+}
